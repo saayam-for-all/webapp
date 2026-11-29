@@ -1,5 +1,6 @@
 import { useState } from "react";
 import GrowthLocationAnalytics from "./GrowthLocationAnalytics";
+import SizeContributionAnalytics from "./SizeContributionAnalytics";
 
 // Organization Dashboard (Application Analytics → Organization).
 // Sub-tabs map 1:1 to the backend APIs:
@@ -21,7 +22,7 @@ const SUB_TABS = [
   {
     id: "sizeContribution",
     label: "Size & Contribution",
-    Component: ComingSoon,
+    Component: SizeContributionAnalytics,
   },
   { id: "ratingType", label: "Rating & Type", Component: ComingSoon },
 ];

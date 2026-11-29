@@ -52,5 +52,6 @@
   "GET_KPI_ANALYTICS": "v1/ml/kpiAnalytics",
   "VOLUNTEER_APPLICATION_ANALYTICS": "v1/ml/volunteerApplicationAnalytics",
   "VOLUNTEER_STEP_1": "v1/volunteer/VolunteerStep1",
-  "GROWTH_TREND_ANALYTICS": "v1/ml/growth_trend_analytics"
+  "GROWTH_TREND_ANALYTICS": "v1/ml/growth_trend_analytics",
+  "SIZE_CONTRIBUTION_ANALYTICS": "v1/ml/size_contribution_analytics"
 }
