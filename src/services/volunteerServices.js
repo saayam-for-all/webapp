@@ -66,6 +66,23 @@ export const updateUserAvailability = async (userId, timezone, slots) => {
 };
 
 /**
+ * Change the timezone of a saved availability schedule (ba #51, volunteer #235).
+ * Slots are deliberately omitted: the backend converts the saved days and
+ * hours to the new timezone and returns them. It returns 400 if a converted
+ * slot would cross midnight, and then keeps the saved schedule unchanged.
+ * @param {string} userId - The user's database ID
+ * @param {string} timezone - New IANA timezone, e.g. "America/Chicago"
+ * @returns {Promise<Object>} - API response with the converted slots
+ */
+export const convertUserAvailabilityTimezone = async (userId, timezone) => {
+  const response = await api.put(endpoints.PROFILE_AVAILABILITY, {
+    userId,
+    timezone,
+  });
+  return response.data;
+};
+
+/**
  * Delete user skills by sending empty list or updated list
  * Internally uses update logic - skills not in list will be removed
  * @param {string} userId - The user's database ID
@@ -216,10 +233,35 @@ export const GET_NOTIFICATION_COUNT = async (userId) => {
   return response.data;
 };
 
-export const updateNotificationSettings = async (settings) => {
-  const response = await api.put(
-    endpoints.UPDATE_NOTIFICATION_SETTINGS,
-    settings,
-  );
-  return response.data;
+const EMAIL_NOTIFICATION_CHANNEL_ID = 1;
+
+export const getNotificationSettings = async (userId) => {
+  const { data } = await api.post(endpoints.GET_NOTIFICATION_SETTINGS, {
+    userId,
+  });
+  const emailPreference = data?.data?.preferences?.find(
+    ({ channelId }) => channelId === EMAIL_NOTIFICATION_CHANNEL_ID,
+  )?.preference;
+
+  if (
+    !data?.success ||
+    (emailPreference !== null && emailPreference !== "email")
+  ) {
+    throw new Error("Unable to load the email notification preference");
+  }
+
+  return emailPreference;
+};
+
+export const updateNotificationSettings = async (userId, preference) => {
+  const { data } = await api.post(endpoints.UPDATE_NOTIFICATION_SETTINGS, {
+    userId,
+    preferences: [{ channelId: EMAIL_NOTIFICATION_CHANNEL_ID, preference }],
+  });
+
+  if (!data?.success) {
+    throw new Error("Unable to save the email notification preference");
+  }
+
+  return data;
 };

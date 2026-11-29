@@ -2,13 +2,18 @@ import "@testing-library/jest-dom";
 import { render, screen, fireEvent } from "@testing-library/react";
 import OrganizationAnalytics from "./OrganizationAnalytics";
 
-jest.mock("./SizeContributionAnalytics", () => ({
-  __esModule: true,
-  default: () => <div>Size Contribution Content</div>,
-}));
+jest.mock("./GrowthLocationAnalytics", () => {
+  const MockGrowthLocation = () => <div data-testid="growth-location" />;
+  return MockGrowthLocation;
+});
+
+jest.mock("./SizeContributionAnalytics", () => {
+  const MockSizeContribution = () => <div data-testid="size-contribution" />;
+  return MockSizeContribution;
+});
 
 describe("OrganizationAnalytics", () => {
-  it("renders header and all three sub-tabs", () => {
+  it("renders the Organization Dashboard title and sub-tabs", () => {
     render(<OrganizationAnalytics />);
     expect(screen.getByText("Organization Dashboard")).toBeInTheDocument();
     expect(screen.getByText("Growth & Location")).toBeInTheDocument();
@@ -16,23 +21,19 @@ describe("OrganizationAnalytics", () => {
     expect(screen.getByText("Rating & Type")).toBeInTheDocument();
   });
 
-  it("shows Size & Contribution by default", () => {
+  it("shows Growth & Location by default and switches tabs", () => {
     render(<OrganizationAnalytics />);
-    expect(screen.getByText("Size Contribution Content")).toBeInTheDocument();
-  });
+    expect(screen.getByTestId("growth-location")).toBeInTheDocument();
 
-  it("switches to placeholder sub-tabs", () => {
-    render(<OrganizationAnalytics />);
-    fireEvent.click(screen.getByText("Growth & Location"));
-    expect(
-      screen.getByText("Growth & Location analytics coming soon."),
-    ).toBeInTheDocument();
+    fireEvent.click(screen.getByText("Size & Contribution"));
+    expect(screen.queryByTestId("growth-location")).not.toBeInTheDocument();
+    expect(screen.getByTestId("size-contribution")).toBeInTheDocument();
+
     fireEvent.click(screen.getByText("Rating & Type"));
-    expect(
-      screen.getByText("Rating & Type analytics coming soon."),
-    ).toBeInTheDocument();
-    expect(
-      screen.queryByText("Size Contribution Content"),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByTestId("size-contribution")).not.toBeInTheDocument();
+    expect(screen.getByText("Coming soon.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Growth & Location"));
+    expect(screen.getByTestId("growth-location")).toBeInTheDocument();
   });
 });

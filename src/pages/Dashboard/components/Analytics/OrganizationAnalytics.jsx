@@ -1,35 +1,41 @@
 import { useState } from "react";
-import PropTypes from "prop-types";
+import GrowthLocationAnalytics from "./GrowthLocationAnalytics";
 import SizeContributionAnalytics from "./SizeContributionAnalytics";
 
-// Organization Dashboard (issue #2016). Each sub-tab is backed by its own API:
-//   Growth & Location   -> v1/ml/growth_trend_analytics     (separate contribution)
-//   Size & Contribution -> v1/ml/size_contribution_analytics
-//   Rating & Type       -> v1/ml/rating_type_analytics      (separate contribution)
-// To add a sub-tab, replace its placeholder with the component.
-const SUB_TABS = [
-  { id: "growth", label: "Growth & Location" },
-  { id: "size", label: "Size & Contribution" },
-  { id: "rating", label: "Rating & Type" },
-];
-
-const ComingSoon = ({ label }) => (
-  <div className="flex items-center justify-center h-64 bg-white rounded-lg border border-gray-200 text-gray-400 text-sm">
-    {label} analytics coming soon.
+// Organization Dashboard (Application Analytics → Organization).
+// Sub-tabs map 1:1 to the backend APIs:
+//   Growth & Location   → v1/ml/growth_trend_analytics
+//   Size & Contribution → v1/ml/size_contribution_analytics
+//   Rating & Type       → v1/ml/rating_type_analytics
+const ComingSoon = () => (
+  <div className="flex items-center justify-center h-56 text-gray-400 text-sm bg-white rounded-lg border border-gray-200">
+    Coming soon.
   </div>
 );
 
-ComingSoon.propTypes = {
-  label: PropTypes.string.isRequired,
-};
+const SUB_TABS = [
+  {
+    id: "growthLocation",
+    label: "Growth & Location",
+    Component: GrowthLocationAnalytics,
+  },
+  {
+    id: "sizeContribution",
+    label: "Size & Contribution",
+    Component: SizeContributionAnalytics,
+  },
+  { id: "ratingType", label: "Rating & Type", Component: ComingSoon },
+];
 
 const OrganizationAnalytics = () => {
-  const [activeSubTab, setActiveSubTab] = useState("size");
+  const [activeTab, setActiveTab] = useState(SUB_TABS[0].id);
+  const ActiveComponent =
+    SUB_TABS.find((tab) => tab.id === activeTab)?.Component ?? ComingSoon;
 
   return (
-    <div>
-      <div className="mb-3 text-left">
-        <h2 className="text-base font-bold text-gray-800 uppercase">
+    <div className="text-left">
+      <div className="mb-3">
+        <h2 className="text-lg font-semibold text-gray-800">
           Organization Dashboard
         </h2>
         <p className="text-xs text-gray-500">
@@ -37,25 +43,27 @@ const OrganizationAnalytics = () => {
         </p>
       </div>
 
-      <div className="flex gap-2 mb-3">
-        {SUB_TABS.map((tab) => (
+      <div className="flex mb-3" role="tablist">
+        {SUB_TABS.map((tab, index) => (
           <button
             key={tab.id}
-            onClick={() => setActiveSubTab(tab.id)}
-            className={`flex-1 py-1.5 text-sm font-semibold rounded border ${
-              activeSubTab === tab.id
-                ? "bg-white text-blue-600 border-blue-500"
-                : "bg-gray-100 text-gray-700 border-transparent hover:bg-gray-200"
-            }`}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            className={`flex-1 py-1.5 text-sm text-center cursor-pointer border-b-2 font-semibold
+              ${
+                activeTab === tab.id
+                  ? "bg-white text-blue-500 border-blue-500"
+                  : "bg-gray-100 border-transparent hover:bg-gray-200"
+              } ${index < SUB_TABS.length - 1 ? "mr-1" : ""}`}
+            onClick={() => setActiveTab(tab.id)}
           >
             {tab.label}
           </button>
         ))}
       </div>
 
-      {activeSubTab === "growth" && <ComingSoon label="Growth & Location" />}
-      {activeSubTab === "size" && <SizeContributionAnalytics />}
-      {activeSubTab === "rating" && <ComingSoon label="Rating & Type" />}
+      <ActiveComponent />
     </div>
   );
 };
