@@ -72,13 +72,13 @@ body {
   padding-left: 16px;
 }
 
-ul {
+.sitemap-container ul {
   list-style: none;
   padding-left: 0;
   margin: 0;
 }
 
-ul li {
+.sitemap-container ul li {
   font-size: 1.05rem;
   color: #807d7d;
   font-family: "Roboto", sans-serif;
