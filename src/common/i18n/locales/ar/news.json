@@ -6,6 +6,9 @@
   "JOIN_TITLE": "هل ترغب في الانضمام إلينا؟",
   "JOIN_BODY": "تواصل مع مجتمعنا وتعرّف على منظمات خيرية مختلفة!",
   "JOIN_BUTTON": "انضم إلى مجتمعنا",
+  "EUROPE_ROADTRIP_TITLE": "من فرانكفورت إلى برشلونة: رحلة رئيسنا التنفيذي عبر أوروبا",
+  "EUROPE_ROADTRIP_DESC": "خلال رحلة برية أوروبية عبر فرانكفورت وقرية قريبة تضم قصراً وفيينا وبرشلونة، التقى رئيسنا التنفيذي بأوفي إيبرلاين ومهندس من الأردن وعائلات من العراق والمملكة المتحدة وسلوفينيا، مما يعكس قوة التواصل الإنساني بين الثقافات.",
+
   "ARIA_UNIVERSITY_TITLE": "رئيسنا التنفيذي مع Raja Krishnamoorthi (D-IL) و Rao Charagondla في الذكرى الخامسة والعشرين لجامعة Aria",
   "ARIA_UNIVERSITY_DESC": "لحظة لا تُنسى مع Raja Krishnamoorthi، النائب الديمقراطي في مجلس النواب الأمريكي عن الدائرة الانتخابية الثامنة في إلينوي، و Rao Charagondla خلال فعالية الذكرى الخامسة والعشرين لـ Silicon Andhra (Aria) University.",
   "WALMART_TITLE": "فزنا بمنحة Walmart Spark Good Grant!",
@@ -27,5 +30,10 @@
   "MURALI_KRISHNAMURTHY_TITLE": "مع Murali Krishnamurthy، الرئيس التنفيذي لمؤسسة Sankara Eye Foundation",
   "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla في حوار مع Murali Krishnamurthy، الرئيس التنفيذي لمؤسسة Sankara Eye Foundation، حول تعزيز التعاون لتحسين الوصول إلى الرعاية الصحية والأثر المجتمعي.",
   "JIMMY_PANETTA_TITLE": "رئيسنا التنفيذي مع عضو مجلس النواب الأمريكي Jimmy Panetta وعضو مجلس مدينة San José، Domingo Candelas",
-  "JIMMY_PANETTA_DESC": "نقاش مثمر مع النائب الأمريكي Jimmy Panetta وعضو مجلس مدينة San José، Domingo Candelas، حول الأثر الاجتماعي وإتاحة الرعاية الصحية وجهود التعاون لدعم المجتمعات المحلية."
+  "JIMMY_PANETTA_DESC": "نقاش مثمر مع النائب الأمريكي Jimmy Panetta وعضو مجلس مدينة San José، Domingo Candelas، حول الأثر الاجتماعي وإتاحة الرعاية الصحية وجهود التعاون لدعم المجتمعات المحلية.",
+
+  "PAGINATION_LABEL": "ترقيم صفحات الأخبار",
+  "PAGINATION_PREVIOUS": "السابق",
+  "PAGINATION_NEXT": "التالي",
+  "PAGINATION_PAGE": "الصفحة {{page}}"
 }

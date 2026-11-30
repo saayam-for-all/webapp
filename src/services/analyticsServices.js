@@ -31,24 +31,28 @@ export const getVolunteerApplicationAnalytics = async (payload = {}) => {
   return response.data;
 };
 
-// Organization dashboard: {} returns every preset period (7D, 30D, ...);
-// pass { start_date, end_date } ("YYYY-MM-DD") for a custom range.
-export const getOrgGrowthTrendAnalytics = async (payload = {}) => {
+// Organization Dashboard → Growth & Location tab.
+// {} returns every pre-computed window (7D, 30D, 1Y, All).
+// Custom trend: { start_date, end_date }; custom location: { location_start_date, location_end_date }.
+// Optional filters: { organization_type, country }.
+export const getGrowthTrendAnalytics = async (payload = {}) => {
+  const response = await api.post(endpoints.GROWTH_TREND_ANALYTICS, payload);
+  return response.data;
+};
+
+// Organization Dashboard → Size & Contribution tab.
+// {} returns every pre-computed window (7D, 30D, 1Y, All).
+// Custom range: { start_date, end_date } ("YYYY-MM-DD").
+export const getSizeContributionAnalytics = async (payload = {}) => {
   const response = await api.post(
-    endpoints.ORG_GROWTH_TREND_ANALYTICS,
+    endpoints.SIZE_CONTRIBUTION_ANALYTICS,
     payload,
   );
   return response.data;
 };
 
-export const getOrgSizeContributionAnalytics = async (payload = {}) => {
-  const response = await api.post(
-    endpoints.ORG_SIZE_CONTRIBUTION_ANALYTICS,
-    payload,
-  );
-  return response.data;
-};
-
+// Organization Dashboard: Rating & Type tab.
+// Presets use {}; custom ranges and country filters are optional.
 export const getOrgRatingTypeAnalytics = async (payload = {}) => {
   const response = await api.post(endpoints.ORG_RATING_TYPE_ANALYTICS, payload);
   return response.data;

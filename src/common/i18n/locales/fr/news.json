@@ -7,6 +7,9 @@
   "JOIN_BODY": "Échangez avec notre communauté et entrez en contact avec différentes organisations à but non lucratif !",
   "JOIN_BUTTON": "Rejoignez notre communauté",
 
+  "EUROPE_ROADTRIP_TITLE": "De Francfort à Barcelone : Le voyage de notre CEO à travers l’Europe",
+  "EUROPE_ROADTRIP_DESC": "Lors d’un voyage en Europe passant par Francfort, un village voisin avec un château, Vienne et Barcelone, notre CEO a rencontré Uwe Eberlein, un ingénieur jordanien et des familles d’Irak, du Royaume-Uni et de Slovénie, illustrant la force des liens humains entre les cultures.",
+
   "ARIA_UNIVERSITY_TITLE": "Notre PDG avec Raja Krishnamoorthi (D-IL) et Rao Charagondla lors du 25e anniversaire d’Aria University",
   "ARIA_UNIVERSITY_DESC": "Un moment mémorable avec Raja Krishnamoorthi, représentant démocrate des États-Unis pour le 8e district de l’Illinois, et Rao Charagondla lors de l’événement célébrant le 25e anniversaire de Silicon Andhra (Aria) University.",
 
@@ -38,5 +41,10 @@
   "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla en conversation avec Murali Krishnamurthy, PDG de Sankara Eye Foundation, sur le renforcement de la collaboration afin d’améliorer l’accès aux soins de santé et l’impact communautaire.",
 
   "JIMMY_PANETTA_TITLE": "Notre PDG avec le représentant américain Jimmy Panetta et Domingo Candelas, membre du conseil municipal de San José",
-  "JIMMY_PANETTA_DESC": "Une discussion productive avec le représentant américain Jimmy Panetta et Domingo Candelas, membre du conseil municipal de San José, sur l’impact social, les soins de santé et les efforts collaboratifs visant à renforcer les communautés locales."
+  "JIMMY_PANETTA_DESC": "Une discussion productive avec le représentant américain Jimmy Panetta et Domingo Candelas, membre du conseil municipal de San José, sur l’impact social, les soins de santé et les efforts collaboratifs visant à renforcer les communautés locales.",
+
+  "PAGINATION_LABEL": "Pagination des actualités",
+  "PAGINATION_PREVIOUS": "Précédent",
+  "PAGINATION_NEXT": "Suivant",
+  "PAGINATION_PAGE": "Page {{page}}"
 }

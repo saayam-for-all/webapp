@@ -3,8 +3,8 @@ import {
   getBeneficiariesTrendAnalysis,
   getRequestsApplicationAnalytics,
   getKpiAnalytics,
-  getOrgGrowthTrendAnalytics,
-  getOrgSizeContributionAnalytics,
+  getGrowthTrendAnalytics,
+  getSizeContributionAnalytics,
   getOrgRatingTypeAnalytics,
 } from "./analyticsServices";
 
@@ -130,36 +130,101 @@ describe("analyticsServices", () => {
       });
     });
   });
-});
 
-describe("organization analytics services", () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
+  describe("getGrowthTrendAnalytics", () => {
+    it("POSTs {} by default to growth_trend_analytics and returns data", async () => {
+      const mockData = { statusCode: 200, body: "{}" };
+      api.post.mockResolvedValue({ data: mockData });
 
-  describe.each([
-    [getOrgGrowthTrendAnalytics, "v1/ml/growth_trend_analytics"],
-    [getOrgSizeContributionAnalytics, "v1/ml/size_contribution_analytics"],
-    [getOrgRatingTypeAnalytics, "v1/ml/rating_type_analytics"],
-  ])("%p", (service, path) => {
-    it(`POSTs {} to ${path} by default and returns data`, async () => {
-      api.post.mockResolvedValue({ data: { statusCode: 200 } });
+      const result = await getGrowthTrendAnalytics();
 
-      await expect(service()).resolves.toEqual({ statusCode: 200 });
-      expect(api.post).toHaveBeenCalledWith(path, {});
+      expect(api.post).toHaveBeenCalledWith("v1/ml/growth_trend_analytics", {});
+      expect(result).toEqual(mockData);
     });
 
-    it("passes a custom date range through", async () => {
+    it("forwards custom range and filters", async () => {
       api.post.mockResolvedValue({ data: {} });
-      const payload = { start_date: "2026-01-01", end_date: "2026-03-31" };
-
-      await service(payload);
-      expect(api.post).toHaveBeenCalledWith(path, payload);
+      const payload = {
+        start_date: "2026-01-01",
+        end_date: "2026-03-31",
+        country: "USA",
+        organization_type: "non_profit",
+      };
+      await getGrowthTrendAnalytics(payload);
+      expect(api.post).toHaveBeenCalledWith(
+        "v1/ml/growth_trend_analytics",
+        payload,
+      );
     });
 
     it("propagates errors from api", async () => {
       api.post.mockRejectedValue(new Error("Network error"));
-      await expect(service()).rejects.toThrow("Network error");
+      await expect(getGrowthTrendAnalytics()).rejects.toThrow("Network error");
     });
+  });
+  describe("getSizeContributionAnalytics", () => {
+    it("POSTs {} by default to size_contribution_analytics and returns data", async () => {
+      const mockData = { "7D": {}, All: {} };
+      api.post.mockResolvedValue({ data: mockData });
+
+      const result = await getSizeContributionAnalytics();
+
+      expect(api.post).toHaveBeenCalledWith(
+        "v1/ml/size_contribution_analytics",
+        {},
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it("passes a custom date range payload through", async () => {
+      api.post.mockResolvedValue({ data: {} });
+      const payload = { start_date: "2026-01-01", end_date: "2026-03-31" };
+
+      await getSizeContributionAnalytics(payload);
+
+      expect(api.post).toHaveBeenCalledWith(
+        "v1/ml/size_contribution_analytics",
+        payload,
+      );
+    });
+
+    it("propagates errors from api", async () => {
+      api.post.mockRejectedValue(new Error("Network error"));
+      await expect(getSizeContributionAnalytics()).rejects.toThrow(
+        "Network error",
+      );
+    });
+  });
+});
+
+describe("getOrgRatingTypeAnalytics", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("POSTs {} to rating_type_analytics and returns data", async () => {
+    const mockData = { statusCode: 200, body: "{}" };
+    api.post.mockResolvedValue({ data: mockData });
+    expect(await getOrgRatingTypeAnalytics()).toEqual(mockData);
+    expect(api.post).toHaveBeenCalledWith("v1/ml/rating_type_analytics", {});
+  });
+
+  it("forwards custom dates and country", async () => {
+    api.post.mockResolvedValue({ data: {} });
+    const payload = {
+      start_date: "2026-01-01",
+      end_date: "2026-03-31",
+      country: "USA",
+    };
+    await getOrgRatingTypeAnalytics(payload);
+    expect(api.post).toHaveBeenCalledWith(
+      "v1/ml/rating_type_analytics",
+      payload,
+    );
+  });
+
+  it("propagates API errors", async () => {
+    api.post.mockRejectedValue(new Error("Network error"));
+    await expect(getOrgRatingTypeAnalytics()).rejects.toThrow("Network error");
   });
 });

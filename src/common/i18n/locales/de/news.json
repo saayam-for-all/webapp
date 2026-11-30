@@ -7,6 +7,9 @@
   "JOIN_BODY": "Chatten Sie mit unserer Community und nehmen Sie Kontakt mit verschiedenen gemeinnützigen Organisationen auf!",
   "JOIN_BUTTON": "Tritt unserer Community bei",
 
+  "EUROPE_ROADTRIP_TITLE": "Von Frankfurt nach Barcelona: Die Europareise unseres CEO",
+  "EUROPE_ROADTRIP_DESC": "Auf einer Reise durch Europa über Frankfurt, ein nahegelegenes Dorf mit einem Schloss, Wien und Barcelona begegnete unser CEO Uwe Eberlein, einem Ingenieur aus Jordanien sowie Familien aus dem Irak, dem Vereinigten Königreich und Slowenien. Diese Begegnungen zeigen die Kraft menschlicher Verbindungen über kulturelle Grenzen hinweg.",
+
   "ARIA_UNIVERSITY_TITLE": "Unser CEO mit Raja Krishnamoorthi (D-IL) und Rao Charagondla beim 25-jährigen Jubiläum der Aria University",
   "ARIA_UNIVERSITY_DESC": "Ein unvergesslicher Moment mit Raja Krishnamoorthi, demokratischem US-Abgeordneten für den 8. Kongresswahlbezirk von Illinois, und Rao Charagondla bei der Feier zum 25-jährigen Jubiläum der Silicon Andhra (Aria) University.",
 
@@ -38,5 +41,10 @@
   "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla im Gespräch mit Murali Krishnamurthy, CEO der Sankara Eye Foundation, über die Stärkung der Zusammenarbeit zur Verbesserung der Gesundheitsversorgung und gesellschaftlichen Wirkung.",
 
   "JIMMY_PANETTA_TITLE": "Unser CEO mit US-Vertreter Jimmy Panetta und San José Stadtratsmitglied Domingo Candelas",
-  "JIMMY_PANETTA_DESC": "Ein produktives Gespräch mit US-Vertreter Jimmy Panetta und San José Stadtratsmitglied Domingo Candelas über soziale Wirkung, Gesundheitsversorgung und gemeinsame Bemühungen zur Stärkung lokaler Gemeinschaften."
+  "JIMMY_PANETTA_DESC": "Ein produktives Gespräch mit US-Vertreter Jimmy Panetta und San José Stadtratsmitglied Domingo Candelas über soziale Wirkung, Gesundheitsversorgung und gemeinsame Bemühungen zur Stärkung lokaler Gemeinschaften.",
+
+  "PAGINATION_LABEL": "Nachrichtenseiten",
+  "PAGINATION_PREVIOUS": "Zurück",
+  "PAGINATION_NEXT": "Weiter",
+  "PAGINATION_PAGE": "Seite {{page}}"
 }

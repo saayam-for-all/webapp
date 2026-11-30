@@ -7,6 +7,9 @@
   "JOIN_BODY": "Converse com nossa comunidade e entre em contato com diferentes organizações de caridade!",
   "JOIN_BUTTON": "Junte-se à Nossa Comunidade",
 
+  "EUROPE_ROADTRIP_TITLE": "De Frankfurt a Barcelona: A viagem do nosso CEO pela Europa",
+  "EUROPE_ROADTRIP_DESC": "Durante uma viagem de carro pela Europa, passando por Frankfurt, uma aldeia próxima com um castelo, Viena e Barcelona, o nosso CEO conheceu Uwe Eberlein, um engenheiro da Jordânia e famílias do Iraque, do Reino Unido e da Eslovénia, refletindo o poder das conexões humanas entre culturas.",
+
   "ARIA_UNIVERSITY_TITLE": "Nosso CEO com Raja Krishnamoorthi (D-IL) e Rao Charagondla no 25º aniversário da Aria University",
   "ARIA_UNIVERSITY_DESC": "Um momento memorável com Raja Krishnamoorthi, representante democrata dos EUA pelo 8º distrito congressional de Illinois, e Rao Charagondla no evento de 25º aniversário da Silicon Andhra (Aria) University.",
 
@@ -38,5 +41,10 @@
   "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla em conversa com Murali Krishnamurthy, CEO da Sankara Eye Foundation, sobre o fortalecimento de colaborações para melhorar a acessibilidade à saúde e o impacto comunitário.",
 
   "JIMMY_PANETTA_TITLE": "Nosso CEO com o Representante dos EUA Jimmy Panetta e o Vereador de San José Domingo Candelas",
-  "JIMMY_PANETTA_DESC": "Uma discussão produtiva com o Representante dos EUA Jimmy Panetta e o Vereador de San José Domingo Candelas sobre impacto social, acessibilidade à saúde e esforços colaborativos para elevar as comunidades locais."
+  "JIMMY_PANETTA_DESC": "Uma discussão produtiva com o Representante dos EUA Jimmy Panetta e o Vereador de San José Domingo Candelas sobre impacto social, acessibilidade à saúde e esforços colaborativos para elevar as comunidades locais.",
+
+  "PAGINATION_LABEL": "Paginação de notícias",
+  "PAGINATION_PREVIOUS": "Anterior",
+  "PAGINATION_NEXT": "Próximo",
+  "PAGINATION_PAGE": "Página {{page}}"
 }

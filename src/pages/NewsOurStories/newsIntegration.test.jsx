@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import i18next from "i18next";
 import { I18nextProvider } from "react-i18next";
 import NewsOurStories from "./NewsOurStories";
@@ -61,6 +61,7 @@ describe("News page JSON integration", () => {
       resources: {
         es: {
           news: {
+            PAGINATION_PAGE: "Page {{page}}",
             INTEGRATION_TEST_TITLE:
               "Nuestro CEO se reunió con <person/> en un evento.",
             INTEGRATION_TEST_DESC: "Una conversación importante con <person/>.",
@@ -76,6 +77,16 @@ describe("News page JSON integration", () => {
         <NewsOurStories />
       </I18nextProvider>,
     );
+
+    const targetPage = Math.ceil(
+      (newsCards.findIndex((card) => card.id === testCard.id) + 1) / 6,
+    );
+
+    if (targetPage > 1) {
+      fireEvent.click(
+        screen.getByRole("button", { name: `Page ${targetPage}` }),
+      );
+    }
 
     const cards = Array.from(container.querySelectorAll(".news-card"));
 
@@ -100,7 +111,7 @@ describe("News page JSON integration", () => {
 
   test("renders five new JSON cards at the top without component changes", async () => {
     const instance = i18next.createInstance();
-    const translations = {};
+    const translations = { PAGINATION_PAGE: "Page {{page}}" };
 
     const newCards = Array.from({ length: 5 }, (_, index) => {
       const number = index + 1;
@@ -148,7 +159,7 @@ describe("News page JSON integration", () => {
 
     const renderedCards = Array.from(container.querySelectorAll(".news-card"));
 
-    expect(renderedCards).toHaveLength(16);
+    expect(renderedCards).toHaveLength(6);
 
     newCards.forEach((newCard, index) => {
       const card = renderedCards[index];
@@ -167,6 +178,22 @@ describe("News page JSON integration", () => {
       });
     });
 
-    expect(renderedCards[5].textContent).toContain("ARIA_UNIVERSITY_TITLE");
+    expect(renderedCards[5].textContent).toContain(newsCards[5].titleKey);
+
+    const totalPages = Math.ceil(newsCards.length / 6);
+
+    for (let page = 2; page <= totalPages; page++) {
+      fireEvent.click(screen.getByRole("button", { name: `Page ${page}` }));
+
+      const pageCards = Array.from(container.querySelectorAll(".news-card"));
+
+      const expectedCards = newsCards.slice((page - 1) * 6, page * 6);
+
+      expect(pageCards).toHaveLength(expectedCards.length);
+
+      expectedCards.forEach((expectedCard, index) => {
+        expect(pageCards[index].textContent).toContain(expectedCard.titleKey);
+      });
+    }
   });
 });

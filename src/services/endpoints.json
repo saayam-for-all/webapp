@@ -9,6 +9,7 @@
   "GET_VOLUNTEER_ORGS_LIST": "v1/volunteerorgs/organizations-list",
   "GET_VOLUNTEER_SKILLS": "v1/volunteer/skills",
   "PROFILE_SKILLS": "v1/volunteer/profileSkills",
+  "PROFILE_AVAILABILITY": "v1/volunteer/availability",
   "GET_REQUEST_COMMENTS": "v1/request/getComments",
   "CREATE_VOLUNTEER": "v1/volunteer/createNewVolunteer",
   "UPDATE_VOLUNTEER": "v1/volunteer/updateVolunteer",
@@ -20,7 +21,8 @@
   "GENERATE_SUBJECT": "v1/genai/generate_subject_api",
   "GET_NOTIFICATIONS": "v1/request/getNotifications",
   "GET_NOTIFICATION_COUNT": "v1/volunteer/notifications/counts",
-  "UPDATE_NOTIFICATION_SETTINGS": "v1/volunteer/notifications/settings",
+  "GET_NOTIFICATION_SETTINGS": "v1/volunteer/notifications/preferences",
+  "UPDATE_NOTIFICATION_SETTINGS": "v1/volunteer/notifications/preferences/update",
   "GENERATE_ANSWER": "v1/genai/generate_answer",
   "GENERATE_ANSWER_API": "v1/genai/generate_answer_api",
   "UPLOAD_PROFILE_IMAGE": "v1/volunteer/profileImage",
@@ -49,8 +51,8 @@
   "MOCK_ORG_DATA": "v1/ml/mockOrgData",
   "GET_KPI_ANALYTICS": "v1/ml/kpiAnalytics",
   "VOLUNTEER_APPLICATION_ANALYTICS": "v1/ml/volunteerApplicationAnalytics",
-  "ORG_GROWTH_TREND_ANALYTICS": "v1/ml/growth_trend_analytics",
-  "ORG_SIZE_CONTRIBUTION_ANALYTICS": "v1/ml/size_contribution_analytics",
-  "ORG_RATING_TYPE_ANALYTICS": "v1/ml/rating_type_analytics",
-  "VOLUNTEER_STEP_1": "v1/volunteer/VolunteerStep1"
+  "VOLUNTEER_STEP_1": "v1/volunteer/VolunteerStep1",
+  "GROWTH_TREND_ANALYTICS": "v1/ml/growth_trend_analytics",
+  "SIZE_CONTRIBUTION_ANALYTICS": "v1/ml/size_contribution_analytics",
+  "ORG_RATING_TYPE_ANALYTICS": "v1/ml/rating_type_analytics"
 }
