@@ -83,11 +83,15 @@ describe("VerticalAd", () => {
   });
 
   it.each(["localhost", AD_HOSTNAME, "www.saayamforall.org"])(
-    "pushes to adsbygoogle when mounted on %s",
+    "pushes to adsbygoogle exactly once when mounted on %s under StrictMode",
     (hostname) => {
       setHostname(hostname);
 
-      render(<VerticalAd />);
+      render(
+        <StrictMode>
+          <VerticalAd />
+        </StrictMode>,
+      );
 
       expect(window.adsbygoogle).toHaveLength(1);
     },
