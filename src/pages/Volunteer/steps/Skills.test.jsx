@@ -362,6 +362,41 @@ describe("Volunteer wizard GenAI selected skills (#2041)", () => {
     expect(screen.getAllByTestId("selected-skills-container")).toHaveLength(1);
   });
 
+  it("arranges selected skills horizontally with wrapping", () => {
+    renderWizardSkills(["python", "cooking", "design"]);
+
+    const container = screen.getByTestId("selected-skills-container");
+
+    expect(container).toHaveClass("flex", "flex-wrap", "gap-2");
+    expect(container).not.toHaveClass("flex-col");
+    expect(container.children).toHaveLength(3);
+
+    Array.from(container.children).forEach((skill) => {
+      expect(skill).toHaveClass("inline-flex", "max-w-full", "min-w-0");
+    });
+  });
+
+  it("allows long skill paths to wrap without shrinking remove buttons", () => {
+    renderWizardSkills(["python"]);
+
+    const container = screen.getByTestId("selected-skills-container");
+
+    expect(container.querySelector("span")).toHaveClass(
+      "min-w-0",
+      "break-words",
+    );
+
+    expect(container.querySelector("button")).toHaveClass("shrink-0");
+  });
+
+  it("preserves the existing profile selected skills layout", () => {
+    renderSkills(["python", "cooking"]);
+
+    expect(
+      screen.queryByTestId("selected-skills-container"),
+    ).not.toBeInTheDocument();
+  });
+
   it("displays full category hierarchy", () => {
     renderWizardSkills(["python"]);
 

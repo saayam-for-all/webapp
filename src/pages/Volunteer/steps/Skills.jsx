@@ -642,14 +642,14 @@ const Skills = ({
         ) : enableSkillSuggestions ? (
           <div
             data-testid="selected-skills-container"
-            className="border border-blue-200 rounded-lg bg-blue-50 p-3 flex flex-col gap-2"
+            className="border border-blue-200 rounded-lg bg-blue-50 p-3 flex flex-wrap items-start gap-2"
           >
             {sortedSelectedSkills.map(({ catId, label }) => (
               <div
                 key={catId}
-                className="flex items-center justify-between gap-3 bg-white border border-blue-200 rounded-md px-3 py-2"
+                className="inline-flex items-center gap-2 min-w-0 max-w-full bg-white border border-blue-200 rounded-md px-3 py-2"
               >
-                <span className="text-sm text-blue-900 break-words">
+                <span className="text-sm text-blue-900 min-w-0 break-words">
                   {label}
                 </span>
                 <button
