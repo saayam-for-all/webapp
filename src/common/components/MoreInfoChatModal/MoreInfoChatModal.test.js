@@ -295,6 +295,76 @@ describe("MoreInfoChatModal", () => {
     expect(screen.getByPlaceholderText(PLACEHOLDER)).not.toBeDisabled();
   });
 
+  it("closes when Escape is pressed", () => {
+    renderModal();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(mockOnClose).toHaveBeenCalled();
+  });
+
+  it("closes when the backdrop is clicked", () => {
+    renderModal();
+    // The dialog's parent is the backdrop overlay.
+    const backdrop = screen.getByRole("dialog").parentElement;
+    fireEvent.mouseDown(backdrop);
+    expect(mockOnClose).toHaveBeenCalled();
+  });
+
+  it("does not close when the dialog panel itself is clicked", () => {
+    renderModal();
+    fireEvent.mouseDown(screen.getByRole("dialog"));
+    expect(mockOnClose).not.toHaveBeenCalled();
+  });
+
+  it("moves focus into the dialog on open", () => {
+    renderModal();
+    expect(screen.getByRole("dialog").contains(document.activeElement)).toBe(
+      true,
+    );
+  });
+
+  it("restores focus to the trigger element after closing", () => {
+    const trigger = document.createElement("button");
+    document.body.appendChild(trigger);
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    const { rerender } = renderModal();
+    // Focus moved into the dialog on open.
+    expect(document.activeElement).not.toBe(trigger);
+
+    rerender(
+      <MoreInfoChatModal
+        show={false}
+        onClose={mockOnClose}
+        requestData={mockRequestData}
+        initialResponse="Here are some resources for you."
+      />,
+    );
+
+    expect(document.activeElement).toBe(trigger);
+    document.body.removeChild(trigger);
+  });
+
+  it("traps Tab focus within the dialog", () => {
+    renderModal();
+    const dialog = screen.getByRole("dialog");
+    const focusable = dialog.querySelectorAll(
+      "a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled])",
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+
+    // Tab from the last focusable wraps to the first.
+    last.focus();
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(first);
+
+    // Shift+Tab from the first focusable wraps to the last.
+    first.focus();
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
+  });
+
   it("calls moreInformationChat with user_id, req_id, and conversation_history", async () => {
     moreInformationChat.mockResolvedValue({
       body: { answer: "Response." },
