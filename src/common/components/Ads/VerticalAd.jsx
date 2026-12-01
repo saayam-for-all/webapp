@@ -1,11 +1,16 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 
 const VerticalAd = () => {
+  const hasPushedRef = useRef(false);
+
   useEffect(() => {
-    try {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    } catch (e) {
-      console.error("Adsense error", e);
+    if (!hasPushedRef.current) {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+        hasPushedRef.current = true;
+      } catch (e) {
+        console.error("Adsense error", e);
+      }
     }
   }, []);
 
