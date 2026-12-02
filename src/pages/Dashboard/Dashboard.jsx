@@ -1665,7 +1665,7 @@ const Dashboard = ({ userRole }) => {
                   header === "beneficiaryCreatorDisplayId" ||
                   header === "leadVolunteerDisplayId"
                     ? { tab: "profile" }
-                    : request
+                    : { ...request, sourceDashboard: selectedDashboard }
                 }
                 searchFilters={
                   activeTab === "analytics" ? null : dashboardSearchFilters
@@ -1714,7 +1714,7 @@ const Dashboard = ({ userRole }) => {
                   header === "beneficiaryCreatorDisplayId" ||
                   header === "leadVolunteerDisplayId"
                     ? { tab: "profile" }
-                    : request
+                    : { ...request, sourceDashboard: selectedDashboard }
                 }
                 searchFilters={
                   activeTab === "analytics" ? null : dashboardSearchFilters
@@ -1780,7 +1780,10 @@ const Dashboard = ({ userRole }) => {
                     ? `/request/${request[resolveKey(header)]}`
                     : null
                 }
-                getLinkState={(request) => request}
+                getLinkState={(request) => ({
+                  ...request,
+                  sourceDashboard: selectedDashboard,
+                })}
                 searchFilters={dashboardSearchFilters}
               />
             )}

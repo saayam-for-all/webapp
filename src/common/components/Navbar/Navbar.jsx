@@ -10,7 +10,7 @@ import {
 import { useEffect, useState, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
-import { NavLink, useNavigate } from "react-router-dom";
+import { NavLink, matchPath, useLocation, useNavigate } from "react-router-dom";
 import LOGO from "../../../assets/logo.svg";
 import "./NavBar.css";
 
@@ -38,6 +38,7 @@ import DashboardCustomizeIcon from "@mui/icons-material/DashboardCustomize";
 import { Tooltip, styled, tooltipClasses } from "@mui/material";
 import { IoLogInOutline } from "react-icons/io5";
 import DEFAULT_PROFILE_ICON from "../../../assets/Landingpage_images/ProfileImage.jpg";
+import { DASHBOARDS } from "../../../utils/rbac";
 import { logout } from "../../../redux/features/authentication/authActions";
 import {
   fetchProfileImage,
@@ -104,7 +105,18 @@ const Navbar = () => {
   const [profileOpenMenu, setProfileOpenMenu] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const dispatch = useDispatch();
+
+  // Steward review links use the uppercase role key; other links use view values.
+  const sourceDashboard =
+    DASHBOARDS[location.state?.sourceDashboard] ||
+    location.state?.sourceDashboard;
+  const dashboardRoute =
+    matchPath("/request/:id", location.pathname) &&
+    Object.values(DASHBOARDS).includes(sourceDashboard)
+      ? `/dashboard?view=${sourceDashboard}`
+      : "/dashboard";
 
   const [isLogoutModalOpen, setIsLogoutModalOpen] = useState(false);
   const [profileIcon, setProfileIcon] = useState(DEFAULT_PROFILE_ICON);
@@ -558,7 +570,7 @@ const Navbar = () => {
               <div className="relative">
                 <ModernTooltip title={t("DASHBOARD")} arrow>
                   <button
-                    onClick={(e) => handleLinkClick(e, "/dashboard")}
+                    onClick={(e) => handleLinkClick(e, dashboardRoute)}
                     className="text-black hover:text-gray-600 flex items-center"
                     aria-label={t("DASHBOARD")}
                   >
@@ -855,7 +867,7 @@ const Navbar = () => {
           {user?.userId && (
             <div className="block text-black py-2 flex items-center">
               <button
-                onClick={(e) => handleLinkClick(e, "/dashboard")}
+                onClick={(e) => handleLinkClick(e, dashboardRoute)}
                 className="text-black flex items-center hover:text-blue-600"
               >
                 <DashboardCustomizeIcon className="mr-2" /> {t("DASHBOARD")}

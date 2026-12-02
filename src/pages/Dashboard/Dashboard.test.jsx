@@ -2,11 +2,12 @@ import "@testing-library/jest-dom";
 import { act, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithProviders, MOCK_STATE_LOGGED_IN } from "#utils/test-utils";
 
+let mockSearchParams = new URLSearchParams();
+
 jest.mock("react-router-dom", () => {
-  const searchParams = new URLSearchParams();
   return {
     useLocation: () => ({ state: null, pathname: "/dashboard" }),
-    useSearchParams: () => [searchParams, jest.fn()],
+    useSearchParams: () => [mockSearchParams, jest.fn()],
     Link: ({ children, to }) => <a href={to}>{children}</a>,
   };
 });
@@ -242,6 +243,7 @@ const localizedFilterRows = [
 describe("Dashboard", () => {
   beforeEach(() => {
     localStorage.clear();
+    mockSearchParams = new URLSearchParams();
     mockI18n.language = "en";
     mockI18n.changeLanguage.mockClear();
     lastAdminDashboardProps = null;
@@ -721,6 +723,57 @@ describe("Dashboard", () => {
     );
   });
 
+  it.each([
+    ["beneficiary", "beneficiary-dashboard"],
+    ["volunteer", "volunteer-dashboard"],
+    ["steward", "steward-dashboard"],
+    ["admin", "admin-dashboard"],
+    ["superAdmin", "super-admin-dashboard"],
+  ])("honors the return view %s over the saved preference", (view, testId) => {
+    localStorage.setItem(
+      "userPreferences",
+      JSON.stringify({
+        defaultDashboard: view === "beneficiary" ? "steward" : "beneficiary",
+      }),
+    );
+    mockSearchParams.set("view", view);
+    const { getByTestId } = renderWithProviders(<Dashboard />, {
+      preloadedState: {
+        auth: {
+          user: { userId: "u1", groups: ["SuperAdmins", "Volunteers"] },
+        },
+      },
+    });
+    expect(getByTestId(testId)).toBeInTheDocument();
+  });
+
+  it("rejects a return view the user cannot access", () => {
+    localStorage.setItem(
+      "userPreferences",
+      JSON.stringify({ defaultDashboard: "beneficiary" }),
+    );
+    mockSearchParams.set("view", "superAdmin");
+    const { getByTestId } = renderWithProviders(<Dashboard />, {
+      preloadedState: stewardAuthState,
+    });
+    expect(getByTestId("beneficiary-dashboard")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["beneficiary", beneficiaryAuthState, () => lastBeneficiaryDashboardProps],
+    ["volunteer", volunteerAuthState, () => lastVolunteerDashboardProps],
+  ])(
+    "includes the %s source in request links",
+    (sourceDashboard, authState, getProps) => {
+      renderWithProviders(<Dashboard />, { preloadedState: authState });
+      const request = { requestId: "REQ-001", subject: "Need help" };
+      expect(getProps().getLinkState(request, "requestId")).toMatchObject({
+        ...request,
+        sourceDashboard,
+      });
+    },
+  );
+
   it("applies userPreferences.defaultDashboard when accessible to the user", () => {
     localStorage.setItem(
       "userPreferences",
@@ -973,7 +1026,10 @@ describe("Dashboard", () => {
     expect(getLinkPath(otherRequest, "leadVolunteerDisplayId")).toBeNull();
     expect(getLinkPath(selfRequest, "category")).toBeNull();
 
-    expect(getLinkState(selfRequest, "requestId")).toBe(selfRequest);
+    expect(getLinkState(selfRequest, "requestId")).toEqual({
+      ...selfRequest,
+      sourceDashboard: "admin",
+    });
     expect(getLinkState(selfRequest, "beneficiaryCreatorDisplayId")).toEqual({
       tab: "profile",
     });
@@ -1034,7 +1090,10 @@ describe("Dashboard", () => {
     expect(getLinkState(selfRequest, "leadVolunteerDisplayId")).toEqual({
       tab: "profile",
     });
-    expect(getLinkState(selfRequest, "requestId")).toBe(selfRequest);
+    expect(getLinkState(selfRequest, "requestId")).toEqual({
+      ...selfRequest,
+      sourceDashboard: "superAdmin",
+    });
 
     getAllPaginatedRequests.mockResolvedValue({
       data: { content: [], totalPages: 1, totalElements: 0 },
