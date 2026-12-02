@@ -10,6 +10,21 @@ import {
 } from "../../../redux/features/authentication/authSlice";
 import Navbar from "./Navbar";
 
+const mockNavigate = jest.fn();
+let mockLocation;
+
+jest.mock("react-router-dom", () => ({
+  ...jest.requireActual("react-router-dom"),
+  useNavigate: () => mockNavigate,
+  useLocation: () => mockLocation,
+}));
+
+beforeEach(() => {
+  mockNavigate.mockClear();
+  mockLocation = { pathname: "/", state: null };
+  localStorage.clear();
+});
+
 beforeAll(() => {
   if (!global.crypto) global.crypto = {};
   global.crypto.randomUUID = () => "mock-uuid";
@@ -26,6 +41,9 @@ jest.mock("../../../services/requestServices", () => ({
 
 jest.mock("../../../services/volunteerServices", () => ({
   fetchProfileImage: jest.fn().mockResolvedValue(null),
+  GET_NOTIFICATION_COUNT: jest.fn().mockResolvedValue({
+    data: { newNotificationsCount: 0 },
+  }),
 }));
 
 describe("Navbar", () => {
@@ -87,5 +105,56 @@ describe("Navbar", () => {
     await waitFor(() =>
       expect(screen.getAllByRole("textbox")[0].value).toBe(""),
     );
+  });
+
+  describe.each(["desktop", "mobile"])("%s dashboard navigation", (menu) => {
+    const clickDashboard = () => {
+      if (menu === "mobile") {
+        fireEvent.click(screen.getByTestId("MenuIcon").closest("button"));
+      }
+      fireEvent.click(
+        screen.getByRole("button", { name: "mockTranslate(DASHBOARD)" }),
+      );
+    };
+
+    it.each([
+      ["beneficiary", "beneficiary"],
+      ["volunteer", "volunteer"],
+      ["STEWARD", "steward"],
+      ["admin", "admin"],
+      ["superAdmin", "superAdmin"],
+    ])("returns from request details to %s", (sourceDashboard, view) => {
+      localStorage.setItem(
+        "userPreferences",
+        JSON.stringify({ defaultDashboard: "beneficiary" }),
+      );
+      mockLocation = {
+        pathname: "/request/REQ-001",
+        state: { sourceDashboard },
+      };
+      renderWithProviders(<Navbar />, {
+        preloadedState: MOCK_STATE_LOGGED_IN,
+      });
+
+      clickDashboard();
+
+      expect(mockNavigate).toHaveBeenCalledWith(`/dashboard?view=${view}`);
+    });
+
+    it.each([
+      ["/request/REQ-001", null],
+      ["/request/REQ-001", { sourceDashboard: "unknown" }],
+      ["/profile", { sourceDashboard: "STEWARD" }],
+      ["/request", { sourceDashboard: "STEWARD" }],
+    ])("uses normal dashboard navigation for %s with %j", (pathname, state) => {
+      mockLocation = { pathname, state };
+      renderWithProviders(<Navbar />, {
+        preloadedState: MOCK_STATE_LOGGED_IN,
+      });
+
+      clickDashboard();
+
+      expect(mockNavigate).toHaveBeenCalledWith("/dashboard");
+    });
   });
 });
