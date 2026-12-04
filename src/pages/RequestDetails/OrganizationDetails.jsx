@@ -66,28 +66,48 @@ const OrganizationDetails = () => {
   const fullStars = Math.min(5, Math.floor(ratingValue));
 
   return (
-    <div className="min-h-screen py-8 bg-gray-50">
-      <div className="w-full max-w-5xl mx-auto px-4">
-        {/* Back navigation button */}
-        <button
-          onClick={() =>
-            location.state?.organizationsPageState
-              ? navigate("/voluntary-organizations", {
-                  state: location.state.organizationsPageState,
-                })
-              : navigate(-1)
-          }
-          className="inline-flex items-center gap-2 mb-6 text-blue-600 hover:text-blue-800 font-medium cursor-pointer"
-        >
-          <FaArrowLeft className="text-sm" />
-          <span>Back to Organizations</span>
-        </button>
+    <div className="w-full min-w-0 min-h-screen py-4 sm:py-8 bg-gray-50">
+      <div className="w-full min-w-0 max-w-5xl mx-auto px-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-4 mb-6">
+          {/* Back navigation button */}
+          <button
+            onClick={() =>
+              location.state?.organizationsPageState
+                ? navigate("/voluntary-organizations", {
+                    state: location.state.organizationsPageState,
+                  })
+                : navigate(-1)
+            }
+            className="inline-flex min-w-0 items-center gap-2 text-sm sm:text-base text-blue-600 hover:text-blue-800 font-medium cursor-pointer"
+          >
+            <FaArrowLeft className="text-sm shrink-0" />
+            <span>Back to Organizations</span>
+          </button>
 
-        <div className="p-8 lg:p-12 bg-white rounded-lg shadow-md border border-gray-100">
+          {/* Organization selection */}
+          <button
+            type="button"
+            onClick={() =>
+              navigate("/voluntary-organizations", {
+                state: {
+                  ...location.state?.organizationsPageState,
+                  fromOrganizationDetails: true,
+                  selectedOrganizationId: location.state?.organizationRowId,
+                  selectedOrganizationName: organizationName,
+                },
+              })
+            }
+            className="ml-auto shrink-0 px-4 sm:px-6 py-2 rounded bg-blue-500 hover:bg-blue-600 text-white cursor-pointer"
+          >
+            Select
+          </button>
+        </div>
+
+        <div className="w-full min-w-0 p-4 sm:p-8 lg:p-12 bg-white rounded-lg shadow-md border border-gray-100">
           {/* Organization Name, Category & Rating */}
           <div className="flex flex-col md:flex-row justify-between items-start gap-6">
-            <div className="flex-1">
-              <h1 className="text-3xl lg:text-4xl font-extrabold text-gray-900 mb-3">
+            <div className="w-full min-w-0 flex-1 break-words">
+              <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-gray-900 mb-3 break-words">
                 {organizationName}
               </h1>
 
@@ -175,26 +195,6 @@ const OrganizationDetails = () => {
                 </div>
               </div>
             )}
-          </div>
-
-          {/* Organization selection */}
-          <div className="mt-8 pt-6 border-t border-gray-200 flex justify-end">
-            <button
-              type="button"
-              onClick={() =>
-                navigate("/voluntary-organizations", {
-                  state: {
-                    ...location.state?.organizationsPageState,
-                    fromOrganizationDetails: true,
-                    selectedOrganizationId: location.state?.organizationRowId,
-                    selectedOrganizationName: organizationName,
-                  },
-                })
-              }
-              className="px-6 py-2 rounded bg-blue-500 hover:bg-blue-600 text-white cursor-pointer"
-            >
-              Select
-            </button>
           </div>
 
           {/* Organization Mission */}
