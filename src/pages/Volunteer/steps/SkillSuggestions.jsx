@@ -5,6 +5,7 @@ import { predictCategories } from "../../../services/requestServices";
 import {
   Button,
   Checkbox,
+  CircularProgress,
   Dialog,
   DialogActions,
   DialogContent,
@@ -192,20 +193,37 @@ const SkillSuggestions = ({
           type="button"
           onClick={handleSuggest}
           disabled={!description.trim() || loading}
-          className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
+          aria-busy={loading}
+          aria-label={
+            loading
+              ? t("common:VOLUNTEER_SKILLS_LOADING", {
+                  defaultValue: "Finding skills...",
+                })
+              : undefined
+          }
+          className="relative inline-flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          {loading
-            ? t("common:VOLUNTEER_SKILLS_LOADING", {
-                defaultValue: "Finding skills...",
-              })
-            : t("common:VOLUNTEER_SUGGEST_SKILLS", {
-                defaultValue: "Suggest Skills",
-              })}
+          <span className={loading ? "invisible" : undefined}>
+            {t("common:VOLUNTEER_SUGGEST_SKILLS", {
+              defaultValue: "Suggest Skills",
+            })}
+          </span>
+          {loading && (
+            <span className="absolute inset-0 flex items-center justify-center">
+              <CircularProgress
+                size={20}
+                color="inherit"
+                aria-label={t("common:VOLUNTEER_SKILLS_LOADING", {
+                  defaultValue: "Finding skills...",
+                })}
+              />
+            </span>
+          )}
         </button>
       </div>
 
       {loading && (
-        <p role="status" className="text-sm text-blue-600 mt-2">
+        <p role="status" className="sr-only">
           {t("common:VOLUNTEER_SKILLS_LOADING_MESSAGE", {
             defaultValue: "Finding skills that match your description...",
           })}

@@ -149,11 +149,39 @@ describe("GenAI volunteer skill suggestions", () => {
       }),
     ).toBeDisabled();
 
+    const loadingButton = screen.getByRole("button", {
+      name: "Finding skills...",
+    });
+
+    expect(loadingButton).toHaveAttribute("aria-busy", "true");
+
+    expect(
+      within(loadingButton).getByRole("progressbar", {
+        name: "Finding skills...",
+      }),
+    ).toBeInTheDocument();
+
     expect(screen.getByRole("status")).toHaveTextContent("Finding skills");
+    expect(screen.getByRole("status")).toHaveClass("sr-only");
+
+    expect(within(loadingButton).getByText("Suggest Skills")).toHaveClass(
+      "invisible",
+    );
+
+    fireEvent.click(loadingButton);
+    expect(predictCategories).toHaveBeenCalledTimes(1);
 
     resolveRequest({ categories: [math] });
 
     await screen.findByRole("dialog");
+
+    expect(
+      screen.queryByRole("progressbar", { hidden: true }),
+    ).not.toBeInTheDocument();
+
+    expect(
+      screen.queryByRole("status", { hidden: true }),
+    ).not.toBeInTheDocument();
   });
 
   it("sends the correct initial API payload", async () => {
