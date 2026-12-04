@@ -339,7 +339,7 @@ describe("Volunteer wizard GenAI selected skills (#2041)", () => {
     renderWizardSkills();
 
     const helper = screen.getByText(
-      /Please describe your skills in description box/,
+      "Describe your skills in the box below to see suggestions, or choose them from the Skills picker. If you don't see a match, select the General category.",
     );
 
     const description = screen.getByLabelText("Description");
@@ -348,6 +348,35 @@ describe("Volunteer wizard GenAI selected skills (#2041)", () => {
       helper.compareDocumentPosition(description) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("shows the Skills Picker heading above the manual picker", () => {
+    renderWizardSkills();
+
+    const heading = screen.getByRole("heading", {
+      name: "Skills Picker",
+    });
+
+    const description = screen.getByLabelText("Description");
+    const category = item("COOKING");
+
+    expect(
+      description.compareDocumentPosition(heading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    expect(
+      heading.compareDocumentPosition(category) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("does not add the wizard Skills Picker heading to the profile", () => {
+    renderSkills();
+
+    expect(
+      screen.queryByRole("heading", { name: "Skills Picker" }),
+    ).not.toBeInTheDocument();
   });
 
   it("does not show GenAI suggestions in the profile picker", () => {
