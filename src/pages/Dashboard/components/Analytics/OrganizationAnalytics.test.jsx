@@ -12,6 +12,11 @@ jest.mock("./SizeContributionAnalytics", () => {
   return MockSizeContribution;
 });
 
+jest.mock("./RatingTypeAnalytics", () => {
+  const MockRatingType = () => <div data-testid="rating-type" />;
+  return MockRatingType;
+});
+
 describe("OrganizationAnalytics", () => {
   it("renders the Organization Dashboard title and sub-tabs", () => {
     render(<OrganizationAnalytics />);
@@ -31,7 +36,7 @@ describe("OrganizationAnalytics", () => {
 
     fireEvent.click(screen.getByText("Rating & Type"));
     expect(screen.queryByTestId("size-contribution")).not.toBeInTheDocument();
-    expect(screen.getByText("Coming soon.")).toBeInTheDocument();
+    expect(screen.getByTestId("rating-type")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("Growth & Location"));
     expect(screen.getByTestId("growth-location")).toBeInTheDocument();

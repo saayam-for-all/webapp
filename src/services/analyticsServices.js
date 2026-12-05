@@ -50,3 +50,10 @@ export const getSizeContributionAnalytics = async (payload = {}) => {
   );
   return response.data;
 };
+
+// Organization Dashboard: Rating & Type tab.
+// Presets use {}; custom ranges and country filters are optional.
+export const getOrgRatingTypeAnalytics = async (payload = {}) => {
+  const response = await api.post(endpoints.ORG_RATING_TYPE_ANALYTICS, payload);
+  return response.data;
+};

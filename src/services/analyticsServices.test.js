@@ -5,6 +5,7 @@ import {
   getKpiAnalytics,
   getGrowthTrendAnalytics,
   getSizeContributionAnalytics,
+  getOrgRatingTypeAnalytics,
 } from "./analyticsServices";
 
 jest.mock("./api");
@@ -193,5 +194,37 @@ describe("analyticsServices", () => {
         "Network error",
       );
     });
+  });
+});
+
+describe("getOrgRatingTypeAnalytics", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("POSTs {} to rating_type_analytics and returns data", async () => {
+    const mockData = { statusCode: 200, body: "{}" };
+    api.post.mockResolvedValue({ data: mockData });
+    expect(await getOrgRatingTypeAnalytics()).toEqual(mockData);
+    expect(api.post).toHaveBeenCalledWith("v1/ml/rating_type_analytics", {});
+  });
+
+  it("forwards custom dates and country", async () => {
+    api.post.mockResolvedValue({ data: {} });
+    const payload = {
+      start_date: "2026-01-01",
+      end_date: "2026-03-31",
+      country: "USA",
+    };
+    await getOrgRatingTypeAnalytics(payload);
+    expect(api.post).toHaveBeenCalledWith(
+      "v1/ml/rating_type_analytics",
+      payload,
+    );
+  });
+
+  it("propagates API errors", async () => {
+    api.post.mockRejectedValue(new Error("Network error"));
+    await expect(getOrgRatingTypeAnalytics()).rejects.toThrow("Network error");
   });
 });
