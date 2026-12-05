@@ -1960,7 +1960,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
                                   uploadedFilesInfo.length >=
                                 MAX_FILES
                                   ? "bg-blue-300 cursor-not-allowed opacity-60"
-                                  : "bg-blue-500 hover:bg-blue-600"
+                                  : "bg-blue-600 hover:bg-blue-700"
                               }
                           `}
                           >
@@ -2661,7 +2661,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
               className={`py-2 px-4 text-white rounded-md mr-2 flex items-center ${
                 isSubmitting
                   ? "bg-blue-400 cursor-not-allowed"
-                  : "bg-blue-500 hover:bg-blue-600"
+                  : "bg-blue-600 hover:bg-blue-700"
               }`}
             >
               <span className={isSubmitting ? "mr-2" : ""}>

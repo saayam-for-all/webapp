@@ -61,7 +61,7 @@
 }
 
 .footer-contact button {
-  background-color: #2a72ff;
+  background-color: #1d4ed8;
   color: #fff;
   border: none;
   padding: 12px 24px;
@@ -74,7 +74,7 @@
 }
 
 .footer-contact button:hover {
-  background-color: #1e5dcc;
+  background-color: #1e40af;
 }
 
 /* Divider positioned at the bottom of the wrapper */
