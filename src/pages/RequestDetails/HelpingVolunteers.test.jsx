@@ -456,7 +456,7 @@ describe("HelpingVolunteers", () => {
     expect(searchButton).toBeInTheDocument();
   });
 
-  it("keeps the original lookup layout (no Search button) in default mode", async () => {
+  it("places Find By dropdown left of the input and Search button right of it in default mode", async () => {
     render(<HelpingVolunteers />);
 
     const input = await screen.findByPlaceholderText(
@@ -464,13 +464,17 @@ describe("HelpingVolunteers", () => {
     );
     const box = input.parentElement;
     const children = Array.from(box.children);
+    const select = box.querySelector("select");
+    const searchButton = screen.getByRole("button", {
+      name: "mockTranslate(SEARCH_BUTTON)",
+    });
 
-    expect(children.indexOf(box.querySelector("select"))).toBeGreaterThan(
+    expect(children.indexOf(select)).toBeLessThan(children.indexOf(input));
+    expect(children.indexOf(searchButton)).toBeGreaterThan(
       children.indexOf(input),
     );
-    expect(
-      screen.queryByRole("button", { name: "mockTranslate(SEARCH_BUTTON)" }),
-    ).not.toBeInTheDocument();
+    fireEvent.click(searchButton);
+    expect(searchButton).toBeInTheDocument();
   });
 
   it("clicking Run Smart Match shows Match % column with progress bars", async () => {

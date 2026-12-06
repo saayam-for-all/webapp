@@ -454,7 +454,7 @@ const HelpingVolunteers = ({ findVolunteerMode = false, onNotify }) => {
 
           {/* Box 2: Look up a volunteer by name, email or phone */}
           <div className="flex items-center gap-4 bg-white border border-gray-300 rounded-xl p-4">
-            {findVolunteerMode && searchBySelect}
+            {searchBySelect}
             <input
               type="text"
               placeholder={
@@ -468,17 +468,13 @@ const HelpingVolunteers = ({ findVolunteerMode = false, onNotify }) => {
               value={lookupTerm}
               onChange={(event) => setLookupTerm(event.target.value)}
             />
-            {findVolunteerMode ? (
-              <button
-                type="button"
-                onClick={handleVolunteerSearch}
-                className="bg-blue-500 px-4 py-3 text-white rounded-lg whitespace-nowrap hover:bg-blue-600 font-semibold"
-              >
-                {t("SEARCH_BUTTON")}
-              </button>
-            ) : (
-              searchBySelect
-            )}
+            <button
+              type="button"
+              onClick={handleVolunteerSearch}
+              className="bg-blue-500 px-4 py-3 text-white rounded-lg whitespace-nowrap hover:bg-blue-600 font-semibold"
+            >
+              {t("SEARCH_BUTTON")}
+            </button>
           </div>
 
           {findVolunteerMode && (
