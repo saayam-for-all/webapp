@@ -105,7 +105,7 @@ const SuperAdminDashboard = (props) => {
                 <p className="text-gray-700">
                   To view infrastructure related analytics from AWS CloudWatch,{" "}
                   <a
-                    href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/Saayam-Dashboard"
+                    href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/Errors-and-Health-checks"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-600 hover:text-blue-800 hover:underline font-medium"
