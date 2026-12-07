@@ -3,9 +3,15 @@ import { Trans, useTranslation } from "react-i18next";
 
 import { IoEyeOutline, IoEyeOffOutline } from "react-icons/io5";
 import { useDispatch, useSelector } from "react-redux";
-import { confirmForgotPassword } from "../../redux/features/authentication/authActions";
+import {
+  confirmForgotPassword,
+  forgotPassword,
+} from "../../redux/features/authentication/authActions";
 import { useLocation } from "react-router";
 import { Link, useNavigate } from "react-router-dom";
+
+const MAX_RESENDS = 3;
+const RESEND_COOLDOWN_SECONDS = 60;
 
 const VerifyAccountPage = () => {
   const { t } = useTranslation("auth");
@@ -13,6 +19,10 @@ const VerifyAccountPage = () => {
   const { email } = location.state || {};
 
   const [codeValue, setCodeValue] = useState("");
+  const [resendCount, setResendCount] = useState(0);
+  const [cooldown, setCooldown] = useState(0);
+  const [isResending, setIsResending] = useState(false);
+  const [rateLimited, setRateLimited] = useState(false);
 
   const [passwordValue, setPasswordValue] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -25,6 +35,38 @@ const VerifyAccountPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { success, error } = useSelector((state) => state.auth);
+
+  const remainingResends = Math.max(0, MAX_RESENDS - resendCount);
+  const isLimitReached = rateLimited || resendCount >= MAX_RESENDS;
+  const isCoolingDown = cooldown > 0;
+  const isResendDisabled =
+    !email || isResending || isCoolingDown || isLimitReached;
+
+  useEffect(() => {
+    if (!isCoolingDown) return;
+    const timer = setInterval(() => {
+      setCooldown((prev) => (prev <= 1 ? 0 : prev - 1));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [isCoolingDown]);
+
+  const handleResendCode = async () => {
+    setIsResending(true);
+    try {
+      const result = await dispatch(forgotPassword(email));
+      if (result?.rateLimited) {
+        setRateLimited(true);
+        return;
+      }
+      const nextCount = resendCount + 1;
+      setResendCount(nextCount);
+      if (nextCount < MAX_RESENDS) {
+        setCooldown(RESEND_COOLDOWN_SECONDS);
+      }
+    } finally {
+      setIsResending(false);
+    }
+  };
 
   const handleSubmit = () => {
     if (passwordValue !== confirmPasswordValue) {
@@ -69,6 +111,39 @@ const VerifyAccountPage = () => {
             type="text"
             className="px-4 py-2 border border-gray-300 rounded-xl"
           />
+          <div className="mt-1.5 flex flex-col gap-1 text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-gray-600">
+                Didn&apos;t receive a code?{" "}
+                <button
+                  type="button"
+                  onClick={handleResendCode}
+                  disabled={isResendDisabled}
+                  className={
+                    isResendDisabled
+                      ? "text-gray-400 cursor-not-allowed"
+                      : "text-blue-500 underline hover:text-blue-700"
+                  }
+                >
+                  {isCoolingDown ? `Resend code (${cooldown}s)` : "Resend code"}
+                </button>
+              </span>
+              {resendCount > 0 && !rateLimited && (
+                <span className="text-gray-500">
+                  {remainingResends}{" "}
+                  {remainingResends === 1
+                    ? "resend attempt"
+                    : "resend attempts"}{" "}
+                  remaining
+                </span>
+              )}
+            </div>
+            {isLimitReached && (
+              <p className="text-red-500" role="alert">
+                Too many requests. Please try again later.
+              </p>
+            )}
+          </div>
         </div>
         <div className="my-2 flex flex-col">
           <label htmlFor="password">New Password</label>
