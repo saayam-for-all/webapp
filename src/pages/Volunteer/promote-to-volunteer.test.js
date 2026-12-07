@@ -1719,6 +1719,11 @@ describe("PromoteToVolunteer Component", () => {
     });
 
     // Select a future document expiry date before proceeding.
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "mockTranslate(EXPIRY_DATE_OPTION)",
+      }),
+    );
     const expiryDateInput = screen.getByLabelText(
       "mockTranslate(DOCUMENT_EXPIRY_DATE)",
     );
@@ -2141,7 +2146,7 @@ describe("Issue #1914 - Document Expiry Date", () => {
     return formatLocalDate(date);
   };
 
-  const renderIdentification = async () => {
+  const renderIdentificationStep = async () => {
     renderWithProviders(<PromoteToVolunteer />, {
       preloadedState: MOCK_STATE_LOGGED_IN,
     });
@@ -2150,11 +2155,23 @@ describe("Issue #1914 - Document Expiry Date", () => {
     fireEvent.click(screen.getByTestId("next-button"));
 
     await waitFor(() => {
+      expect(screen.getByRole("radiogroup")).toBeInTheDocument();
+    });
+  };
+
+  const renderIdentification = async () => {
+    await renderIdentificationStep();
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "mockTranslate(EXPIRY_DATE_OPTION)",
+      }),
+    );
+
+    await waitFor(() => {
       expect(
         screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
       ).toBeInTheDocument();
     });
-
     return screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)");
   };
 
@@ -2183,8 +2200,8 @@ describe("Issue #1914 - Document Expiry Date", () => {
     );
 
     expect(
-      screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
-    ).toBeDisabled();
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
     expect(
       screen.queryByText("mockTranslate(SELECT_EXPIRY_DATE_OPTION_ERROR)"),
     ).not.toBeInTheDocument();
@@ -2278,7 +2295,7 @@ describe("Issue #1914 - Document Expiry Date", () => {
     });
   });
 
-  it("places the expiry date input beside the expiry-date radio option", async () => {
+  it("places the expiry date input below the expiry-date radio option", async () => {
     await renderIdentification();
 
     const group = screen.getByRole("radiogroup");
@@ -2290,8 +2307,54 @@ describe("Issue #1914 - Document Expiry Date", () => {
     );
 
     expect(group).toContainElement(expiryOption);
-    expect(dateInput.parentElement).toHaveClass("min-w-0", "flex-1");
-    expect(group).toHaveClass("sm:flex-row");
+    expect(group).toContainElement(dateInput);
+    expect(dateInput.parentElement).toHaveClass("ml-6", "w-full");
+    expect(
+      expiryOption.compareDocumentPosition(dateInput) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("shows the date input only after selecting Expiry Date", async () => {
+    await renderIdentificationStep();
+
+    expect(
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "mockTranslate(EXPIRY_DATE_OPTION)",
+      }),
+    );
+
+    expect(
+      await screen.findByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the selected filename and a delete icon beside the upload control", async () => {
+    await renderIdentification();
+    uploadValidFile();
+
+    expect(await screen.findByText("identity.png")).toBeInTheDocument();
+    const removeButton = screen.getByRole("button", {
+      name: "mockTranslate(REMOVE)",
+    });
+    expect(removeButton).toBeInTheDocument();
+    expect(removeButton.parentElement).toContainElement(
+      screen.getByText("identity.png"),
+    );
+    expect(
+      screen.queryByText("mockTranslate(FILE): identity.png"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(removeButton);
+
+    expect(screen.queryByText("identity.png")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "mockTranslate(REMOVE)" }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -2305,10 +2368,12 @@ describe("Issue #1914 - Defensive expiry validation", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
-      ).toBeInTheDocument();
+      expect(screen.getByRole("radiogroup")).toBeInTheDocument();
     });
+
+    expect(
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
 
     expect(screen.getByTestId("next-button")).toBeDisabled();
 
@@ -2319,7 +2384,8 @@ describe("Issue #1914 - Defensive expiry validation", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
-    ).toBeInTheDocument();
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
   });
 });
+
