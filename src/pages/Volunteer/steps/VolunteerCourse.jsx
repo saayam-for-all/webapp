@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import PropTypes from "prop-types";
+import { FaTrashAlt } from "react-icons/fa";
 import { validateIdentityFile } from "./validateIdentityFile";
 
 const VolunteerCourse = ({
@@ -133,9 +134,20 @@ const VolunteerCourse = ({
             {t("CHOOSE_FILE")}
           </button>
 
-          <span className="text-gray-600 text-sm truncate max-w-xs">
+          <span className="min-w-0 flex-1 truncate text-gray-600 text-sm">
             {selectedFile ? selectedFile.name : t("NO_FILE_CHOSEN")}
           </span>
+          {selectedFile && (
+            <button
+              type="button"
+              onClick={handleRemoveFile}
+              aria-label={t("REMOVE")}
+              title={t("REMOVE")}
+              className="shrink-0 rounded p-2 text-red-600 hover:bg-red-50 hover:text-red-700"
+            >
+              <FaTrashAlt aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         <p className="mt-1 text-sm text-gray-500">
@@ -156,7 +168,7 @@ const VolunteerCourse = ({
           role="radiogroup"
           aria-label={t("EXPIRY_DATE_CHOICES")}
           aria-invalid={!expiryDateOption}
-          className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-start"
+          className="mb-2 flex flex-col gap-2"
         >
           <div className="flex flex-col gap-2">
             <label className="flex items-center gap-2 text-sm text-gray-700">
@@ -169,6 +181,34 @@ const VolunteerCourse = ({
               />
               {t("EXPIRY_DATE_OPTION")}
             </label>
+            {expiryDateOption === "expiryDate" && (
+              <div className="ml-6 min-w-0 w-full">
+                <input
+                  id="document-expiry-date"
+                  type="date"
+                  value={expiryDate}
+                  min={minimumExpiryDate}
+                  onChange={(event) => {
+                    setExpiryDate(event.target.value);
+                    if (event.target.value) setExpiryDateOption("expiryDate");
+                  }}
+                  aria-invalid={isInvalidExpiryDate}
+                  aria-describedby={
+                    isInvalidExpiryDate ? "document-expiry-error" : undefined
+                  }
+                  className="w-full border border-gray-300 rounded-md p-2"
+                />
+                {isInvalidExpiryDate && (
+                  <p
+                    id="document-expiry-error"
+                    role="alert"
+                    className="mt-1 text-sm text-red-600"
+                  >
+                    {t("DOCUMENT_EXPIRED_ERROR")}
+                  </p>
+                )}
+              </div>
+            )}
             <label className="flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="radio"
@@ -183,60 +223,11 @@ const VolunteerCourse = ({
               {t("NO_EXPIRY_DATE")}
             </label>
           </div>
-          <div className="min-w-0 flex-1">
-            <input
-              id="document-expiry-date"
-              type="date"
-              value={expiryDate}
-              min={minimumExpiryDate}
-              onChange={(event) => {
-                setExpiryDate(event.target.value);
-                if (event.target.value) setExpiryDateOption("expiryDate");
-              }}
-              disabled={expiryDateOption === "noExpiryDate"}
-              aria-invalid={isInvalidExpiryDate}
-              aria-describedby={
-                isInvalidExpiryDate ? "document-expiry-error" : undefined
-              }
-              className="w-full border border-gray-300 rounded-md p-2"
-            />
-            {isInvalidExpiryDate && (
-              <p
-                id="document-expiry-error"
-                role="alert"
-                className="mt-1 text-sm text-red-600"
-              >
-                {t("DOCUMENT_EXPIRED_ERROR")}
-              </p>
-            )}
-          </div>
         </div>
       </div>
 
-      {/* Selected File */}
-      {selectedFile && (
-        <div className="mb-4">
-          <p className="text-sm font-medium text-gray-700">
-            {t("FILE")}: {selectedFile.name}
-          </p>
-        </div>
-      )}
-
       {/* Error Message */}
       {error && <p className="mb-4 text-sm text-red-600">{error}</p>}
-
-      {/* Remove Button */}
-      {selectedFile && (
-        <div className="flex gap-3 items-center">
-          <button
-            type="button"
-            onClick={handleRemoveFile}
-            className="bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600"
-          >
-            {t("REMOVE")}
-          </button>
-        </div>
-      )}
     </div>
   );
 };
@@ -256,3 +247,4 @@ VolunteerCourse.defaultProps = {
 };
 
 export default VolunteerCourse;
+
