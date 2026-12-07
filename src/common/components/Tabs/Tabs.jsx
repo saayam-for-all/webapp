@@ -10,7 +10,7 @@ const Tabs = ({ children }) => {
   return (
     <div>
       <div className="flex">
-        <div className="text-sm font-medium text-center text-gray-500 border-b border-gray-200">
+        <div className="text-sm font-medium text-center text-gray-700 border-b border-gray-200">
           <ul className="flex flex-wrap -mb-px">
             {children.map((child, index) => (
               <li
@@ -18,7 +18,7 @@ const Tabs = ({ children }) => {
                 className={`${
                   activeTab === index
                     ? "text-blue-600 border-blue-600"
-                    : "border-transparent hover:text-gray-600 hover:border-gray-300"
+                    : "border-transparent hover:text-gray-900 hover:border-gray-300"
                 } inline-block p-4 border-b-2 rounded-t-lg hover:cursor-pointer  me-2`}
                 onClick={(e) => handleClick(e, index)}
               >
