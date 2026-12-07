@@ -17,6 +17,8 @@ async function translateText(text /*, targetLang */) {
 // TODO: replace hardcoded defaults with dynamic user_id and req_id
 const buildPayload = (requestData, loggedInUserId) => ({
   user_id:
+    requestData?.creatorId ||
+    requestData?.creator_id ||
     requestData?.requesterId ||
     requestData?.requester_id ||
     requestData?.userId ||
@@ -24,6 +26,8 @@ const buildPayload = (requestData, loggedInUserId) => ({
     loggedInUserId,
   req_id: requestData?.requestId || requestData?.req_id || requestData?.id,
 });
+
+const API_ERROR_MESSAGE = "An error occurred. We can not fetch the answer.";
 
 const counterColorClass = (remaining) => {
   if (remaining >= 3) return "bg-green-500";
@@ -152,10 +156,12 @@ const MoreInfoChatModal = ({
         conversation_history: nextMessages,
       };
       const rawReply = await moreInformationChat(payload);
-      const aiReply = rawReply?.body?.answer ?? "";
-      const localizedReply = needsTranslation
-        ? await translateText(aiReply, i18n.language)
-        : aiReply;
+      const answer = rawReply?.body?.answer;
+      const aiReply = answer ? answer : API_ERROR_MESSAGE;
+      const localizedReply =
+        needsTranslation && answer
+          ? await translateText(aiReply, i18n.language)
+          : aiReply;
 
       setMessages((prev) => [
         ...prev,
@@ -166,7 +172,7 @@ const MoreInfoChatModal = ({
         ...prev,
         {
           role: "assistant",
-          content: "An error occurred while fetching the response.",
+          content: API_ERROR_MESSAGE,
         },
       ]);
     } finally {

@@ -30,6 +30,8 @@ const isCoolingDown = (data) => {
 
 const buildPayload = (requestData, loggedInUserId) => ({
   user_id:
+    requestData?.creatorId ||
+    requestData?.creator_id ||
     requestData?.requesterId ||
     requestData?.requester_id ||
     requestData?.userId ||
@@ -37,6 +39,8 @@ const buildPayload = (requestData, loggedInUserId) => ({
     loggedInUserId,
   req_id: requestData?.requestId || requestData?.req_id || requestData?.id,
 });
+
+const API_ERROR_MESSAGE = "An error occurred. We can not fetch the answer.";
 
 const RequestButton = ({
   link,
@@ -93,12 +97,11 @@ const RequestButton = ({
             ...buildPayload(requestData, user?.userDbId),
             conversation_history: [],
           });
-          setInitialResponse(aiReply?.body?.answer ?? "");
+          const answer = aiReply?.body?.answer;
+          setInitialResponse(answer ? answer : API_ERROR_MESSAGE);
         } catch (error) {
           console.error("Error fetching data:", error);
-          setInitialResponse(
-            "An error occurred while fetching the information. Please try again.",
-          );
+          setInitialResponse(API_ERROR_MESSAGE);
         } finally {
           setIsInitialLoading(false);
         }

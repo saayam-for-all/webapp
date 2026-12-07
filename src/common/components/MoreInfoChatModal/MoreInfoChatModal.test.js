@@ -178,8 +178,45 @@ describe("MoreInfoChatModal", () => {
 
     await waitFor(() => {
       expect(
-        screen.getByText("An error occurred while fetching the response."),
+        screen.getByText("An error occurred. We can not fetch the answer."),
       ).toBeInTheDocument();
+    });
+  });
+
+  it("shows an error message when the API returns no answer", async () => {
+    moreInformationChat.mockResolvedValue({ body: {} });
+
+    renderModal();
+    const input = screen.getByPlaceholderText(PLACEHOLDER);
+    fireEvent.change(input, { target: { value: "Any answer?" } });
+    fireEvent.click(screen.getByText("Send"));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("An error occurred. We can not fetch the answer."),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("uses creatorId as user_id when present (All Requests)", async () => {
+    moreInformationChat.mockResolvedValue({ body: { answer: "ok" } });
+
+    render(
+      <MoreInfoChatModal
+        show={true}
+        onClose={mockOnClose}
+        requestData={{ ...mockRequestData, creatorId: "SID-CREATOR-999" }}
+        initialResponse="Here are some resources for you."
+      />,
+    );
+    const input = screen.getByPlaceholderText(PLACEHOLDER);
+    fireEvent.change(input, { target: { value: "My question" } });
+    fireEvent.click(screen.getByText("Send"));
+
+    await waitFor(() => {
+      expect(moreInformationChat).toHaveBeenCalledWith(
+        expect.objectContaining({ user_id: "SID-CREATOR-999" }),
+      );
     });
   });
 
