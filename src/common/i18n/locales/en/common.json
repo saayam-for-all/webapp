@@ -851,6 +851,9 @@
   "STEP_NUMBER_4": "4",
   "STEP_NUMBER_5": "5",
   "DELETE_ACTION": "Delete",
+  "DELETE_REQUEST": "Delete Request",
+  "RESOLVING": "Resolving...",
+  "RESOLVE_REQUEST_ERROR": "Could not mark this request as resolved. Please try again.",
   "VOICE_NO_SPEECH_DETECTED": "No speech detected. Please try again and speak into your microphone while recording.",
   "FIND_VOLUNTEER": "Find Volunteer",
   "ASSIGN_VOLUNTEER": "Assign Volunteer",
@@ -872,3 +875,4 @@
   "OR_LABEL": "OR",
   "SEARCH_BUTTON": "Search"
 }
+

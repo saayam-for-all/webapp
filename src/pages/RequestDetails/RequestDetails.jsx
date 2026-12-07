@@ -11,6 +11,7 @@ import {
   getComments,
   getMyRequests,
   deleteRequest,
+  updateRequest,
 } from "../../services/requestServices";
 import HelpRequestForm from "../HelpRequest/HelpRequestForm";
 import CommentsSection from "./CommentsSection";
@@ -50,6 +51,8 @@ const RequestDetails = () => {
   const [deleteReason, setDeleteReason] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState("");
+  const [isResolving, setIsResolving] = useState(false);
+  const [resolveError, setResolveError] = useState("");
   const [changeVolunteerDialogOpen, setChangeVolunteerDialogOpen] =
     useState(false);
   const [volunteerChangeReason, setVolunteerChangeReason] = useState("");
@@ -98,6 +101,57 @@ const RequestDetails = () => {
   const isStewardReviewRequest =
     requestData?.sourceDashboard === "STEWARD" &&
     requestData?.sourceTab === "reviewRequests";
+  const isResolved =
+    String(
+      requestData?.status || requestData?.requestStatus?.requestStatus || "",
+    ).toUpperCase() === "RESOLVED";
+
+  const handleResolveRequest = async () => {
+    setIsResolving(true);
+    setResolveError("");
+    try {
+      const statusEnums = JSON.parse(localStorage.getItem("enums") || "{}");
+      const resolvedStatusEntry = Object.entries(
+        statusEnums.requestStatus || {},
+      ).find(([, status]) => String(status).toUpperCase() === "RESOLVED");
+      const resolvedStatusId = resolvedStatusEntry
+        ? Number(resolvedStatusEntry[0])
+        : null;
+
+      if (!Number.isFinite(resolvedStatusId)) {
+        throw new Error("Resolved request status is unavailable.");
+      }
+
+      const targetRequestId =
+        requestData?.requestId || requestData?.id || requestId;
+      const creatorId = requestData?.creatorId || userDbId;
+      if (!targetRequestId || !creatorId) {
+        throw new Error("Request or beneficiary details are unavailable.");
+      }
+
+      await updateRequest({
+        requestId: targetRequestId,
+        creatorId,
+        requestStatus: { requestStatusId: resolvedStatusId },
+      });
+
+      setRequestData((previous) => ({
+        ...previous,
+        status: "RESOLVED",
+        requestStatus: { requestStatusId: resolvedStatusId },
+      }));
+    } catch (error) {
+      console.error("Failed to resolve request:", error);
+      setResolveError(
+        t("RESOLVE_REQUEST_ERROR", {
+          defaultValue:
+            "Could not mark this request as resolved. Please try again.",
+        }),
+      );
+    } finally {
+      setIsResolving(false);
+    }
+  };
 
   const creatorName =
     requestData?.creatorName ||
@@ -413,6 +467,20 @@ const RequestDetails = () => {
                 {/* Orange area actions (only on Details tab) */}
                 {tab === "Details" && (
                   <div className="absolute top-4 right-4 flex items-center gap-3 flex-wrap">
+                    {isMyRequest && !isResolved && (
+                      <button
+                        type="button"
+                        className="bg-green-600 text-white text-sm px-6 py-2 rounded-lg hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        onClick={handleResolveRequest}
+                        disabled={isResolving}
+                      >
+                        {isResolving
+                          ? t("RESOLVING", { defaultValue: "Resolving..." })
+                          : t("enums:requestStatus.RESOLVED", {
+                              defaultValue: "Resolved",
+                            })}
+                      </button>
+                    )}
                     <button
                       className="bg-blue-500 text-white text-sm px-6 py-2 rounded-lg hover:bg-blue-600"
                       onClick={() => setIsEditing(true)}
@@ -434,6 +502,14 @@ const RequestDetails = () => {
                       {t("DELETE")}
                     </button>
                   </div>
+                )}
+                {resolveError && tab === "Details" && (
+                  <p
+                    role="alert"
+                    className="absolute top-14 right-4 text-sm text-red-600"
+                  >
+                    {resolveError}
+                  </p>
                 )}
                 {showEmergency ? (
                   <EmergencyContact embedded />
@@ -489,7 +565,7 @@ const RequestDetails = () => {
               fullWidth
               maxWidth="sm"
             >
-              <DialogTitle>{t("DELETE_ACTION")}</DialogTitle>
+              <DialogTitle>{t("DELETE_REQUEST")}</DialogTitle>
 
               <DialogContent>
                 <Typography>{t("REASON")}</Typography>
@@ -568,3 +644,4 @@ const RequestDetails = () => {
 };
 
 export default RequestDetails;
+
