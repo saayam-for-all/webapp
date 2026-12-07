@@ -83,24 +83,6 @@ const OrganizationDetails = () => {
             <FaArrowLeft className="text-sm shrink-0" />
             <span>Back to Organizations</span>
           </button>
-
-          {/* Organization selection */}
-          <button
-            type="button"
-            onClick={() =>
-              navigate("/voluntary-organizations", {
-                state: {
-                  ...location.state?.organizationsPageState,
-                  fromOrganizationDetails: true,
-                  selectedOrganizationId: location.state?.organizationRowId,
-                  selectedOrganizationName: organizationName,
-                },
-              })
-            }
-            className="ml-auto shrink-0 px-4 sm:px-6 py-2 rounded bg-blue-500 hover:bg-blue-600 text-white cursor-pointer"
-          >
-            Select
-          </button>
         </div>
 
         <div className="w-full min-w-0 p-4 sm:p-8 lg:p-12 bg-white rounded-lg shadow-md border border-gray-100">
@@ -169,32 +151,58 @@ const OrganizationDetails = () => {
               </div>
             </div>
 
-            {/* Rating */}
-            {ratingValue > 0 && (
-              <div className="bg-blue-50 p-6 rounded-lg border border-blue-100 text-center w-full md:w-44 shrink-0">
-                <h2 className="text-4xl font-extrabold text-gray-800">
-                  {ratingValue}
-                </h2>
-                <p className="text-sm font-semibold mt-1 text-gray-600">
-                  Rating
-                </p>
-                <div
-                  className="flex justify-center mt-2"
-                  aria-label={`Rating: ${ratingValue} out of 5 stars`}
-                >
-                  {[...Array(fullStars)].map((_, i) => (
-                    <span key={`full-${i}`} className="text-yellow-500 text-xl">
-                      ★
-                    </span>
-                  ))}
-                  {[...Array(Math.max(0, 5 - fullStars))].map((_, i) => (
-                    <span key={`empty-${i}`} className="text-gray-300 text-xl">
-                      ★
-                    </span>
-                  ))}
+            <div className="flex w-full md:w-44 shrink-0 flex-col gap-3">
+              {/* Organization selection */}
+              <button
+                type="button"
+                onClick={() =>
+                  navigate("/voluntary-organizations", {
+                    state: {
+                      ...location.state?.organizationsPageState,
+                      fromOrganizationDetails: true,
+                      selectedOrganizationId: location.state?.organizationRowId,
+                      selectedOrganizationName: organizationName,
+                    },
+                  })
+                }
+                className="self-center shrink-0 px-4 sm:px-6 py-2 rounded bg-blue-500 hover:bg-blue-600 text-white cursor-pointer"
+              >
+                Select
+              </button>
+
+              {/* Rating */}
+              {ratingValue > 0 && (
+                <div className="bg-blue-50 p-6 rounded-lg border border-blue-100 text-center w-full">
+                  <h2 className="text-4xl font-extrabold text-gray-800">
+                    {ratingValue}
+                  </h2>
+                  <p className="text-sm font-semibold mt-1 text-gray-600">
+                    Rating
+                  </p>
+                  <div
+                    className="flex justify-center mt-2"
+                    aria-label={`Rating: ${ratingValue} out of 5 stars`}
+                  >
+                    {[...Array(fullStars)].map((_, i) => (
+                      <span
+                        key={`full-${i}`}
+                        className="text-yellow-500 text-xl"
+                      >
+                        ★
+                      </span>
+                    ))}
+                    {[...Array(Math.max(0, 5 - fullStars))].map((_, i) => (
+                      <span
+                        key={`empty-${i}`}
+                        className="text-gray-300 text-xl"
+                      >
+                        ★
+                      </span>
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
 
           {/* Organization Mission */}
