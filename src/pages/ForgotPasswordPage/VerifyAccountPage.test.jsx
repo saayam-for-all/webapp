@@ -1,10 +1,13 @@
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import "@testing-library/jest-dom";
 import VerifyAccountPage from "./VerifyAccountPage";
 import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router";
 import { useNavigate } from "react-router-dom";
-import { confirmForgotPassword } from "../../redux/features/authentication/authActions";
+import {
+  confirmForgotPassword,
+  forgotPassword,
+} from "../../redux/features/authentication/authActions";
 
 jest.mock("react-redux", () => ({
   useDispatch: jest.fn(),
@@ -26,6 +29,7 @@ jest.mock("react-router-dom", () => ({
 
 jest.mock("../../redux/features/authentication/authActions", () => ({
   confirmForgotPassword: jest.fn(),
+  forgotPassword: jest.fn(),
 }));
 
 describe("VerifyAccountPage - Issue #1983", () => {
@@ -215,5 +219,128 @@ describe("VerifyAccountPage - Issue #1983", () => {
       fireEvent.blur(input);
       expect(input.parentElement).not.toHaveClass("border-blue-700");
     }
+  });
+
+  describe("Resend code", () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+      forgotPassword.mockReturnValue({ type: "auth/forgotPassword" });
+      mockDispatch.mockResolvedValue({ rateLimited: false });
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it("renders the Resend code button enabled initially without remaining attempts or limit message", () => {
+      render(<VerifyAccountPage />);
+
+      const resendButton = screen.getByRole("button", { name: "Resend code" });
+      expect(resendButton).toBeEnabled();
+      expect(screen.queryByText(/resend attempt/i)).not.toBeInTheDocument();
+      expect(
+        screen.queryByText("Too many requests. Please try again later."),
+      ).not.toBeInTheDocument();
+    });
+
+    it("calls forgotPassword with the same email, starts 60s countdown, and shows remaining attempts", async () => {
+      render(<VerifyAccountPage />);
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Resend code" }));
+      });
+
+      expect(forgotPassword).toHaveBeenCalledWith("test@example.com");
+      expect(mockDispatch).toHaveBeenCalledTimes(1);
+
+      const cooldownButton = screen.getByRole("button", {
+        name: "Resend code (60s)",
+      });
+      expect(cooldownButton).toBeDisabled();
+      expect(
+        screen.getByText("2 resend attempts remaining"),
+      ).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(1000);
+      });
+      expect(
+        screen.getByRole("button", { name: "Resend code (59s)" }),
+      ).toBeDisabled();
+
+      act(() => {
+        jest.advanceTimersByTime(59000);
+      });
+      expect(screen.getByRole("button", { name: "Resend code" })).toBeEnabled();
+    });
+
+    it("enforces max 3 resends, updates remaining attempts, and shows friendly limit message", async () => {
+      render(<VerifyAccountPage />);
+
+      // 1st resend
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Resend code" }));
+      });
+      expect(
+        screen.getByText("2 resend attempts remaining"),
+      ).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+
+      // 2nd resend
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Resend code" }));
+      });
+      expect(
+        screen.getByText("1 resend attempt remaining"),
+      ).toBeInTheDocument();
+
+      act(() => {
+        jest.advanceTimersByTime(60000);
+      });
+
+      // 3rd resend hits the limit
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Resend code" }));
+      });
+      expect(forgotPassword).toHaveBeenCalledTimes(3);
+      expect(
+        screen.getByText("0 resend attempts remaining"),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Too many requests. Please try again later."),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Resend code" }),
+      ).toBeDisabled();
+    });
+
+    it("shows friendly message and disables resend when server rate limit is hit", async () => {
+      mockDispatch.mockResolvedValueOnce({ rateLimited: true });
+      render(<VerifyAccountPage />);
+
+      await act(async () => {
+        fireEvent.click(screen.getByRole("button", { name: "Resend code" }));
+      });
+
+      expect(
+        screen.getByText("Too many requests. Please try again later."),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Resend code" }),
+      ).toBeDisabled();
+    });
+
+    it("disables Resend code when email is not present in location state", () => {
+      useLocation.mockReturnValue({ state: {} });
+      render(<VerifyAccountPage />);
+
+      const resendButton = screen.getByRole("button", { name: "Resend code" });
+      expect(resendButton).toBeDisabled();
+      fireEvent.click(resendButton);
+      expect(forgotPassword).not.toHaveBeenCalled();
+    });
   });
 });

@@ -303,13 +303,21 @@ export const logout = () => async (dispatch) => {
   }
 };
 
+const RATE_LIMIT_ERROR_NAMES = new Set([
+  "LimitExceededException",
+  "TooManyRequestsException",
+]);
+
 export const forgotPassword = (email) => async (dispatch) => {
   dispatch(resetPasswordRequest());
   try {
     await resetPassword({ username: email });
+    return { rateLimited: false };
   } catch (error) {
-    console.log(error);
-    dispatch(resetPasswordFailure(error.message));
+    const isRateLimited =
+      RATE_LIMIT_ERROR_NAMES.has(error?.name) ||
+      RATE_LIMIT_ERROR_NAMES.has(error?.code);
+    return { rateLimited: isRateLimited };
   }
 };
 

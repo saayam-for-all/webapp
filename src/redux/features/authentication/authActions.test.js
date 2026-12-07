@@ -1,9 +1,11 @@
-import { checkAuthStatus, logout } from "./authActions";
+import { checkAuthStatus, forgotPassword, logout } from "./authActions";
 import {
   loginRequest,
   loginSuccess,
   loginFailure,
   logoutSuccess,
+  resetPasswordRequest,
+  resetPasswordFailure,
 } from "./authSlice";
 
 // Mock all external dependencies
@@ -12,6 +14,7 @@ jest.mock("aws-amplify/auth", () => ({
   fetchUserAttributes: jest.fn(),
   fetchAuthSession: jest.fn(),
   signOut: jest.fn(),
+  resetPassword: jest.fn(),
 }));
 
 jest.mock("../../../services/requestServices", () => ({
@@ -380,6 +383,56 @@ describe("authActions", () => {
       await logout()(dispatch);
 
       expect(dispatch).toHaveBeenCalledWith(loginFailure("Logout failed"));
+    });
+  });
+
+  describe("forgotPassword", () => {
+    it("dispatches resetPasswordRequest and returns rateLimited false on success", async () => {
+      const { resetPassword } = require("aws-amplify/auth");
+      resetPassword.mockResolvedValue({});
+
+      const result = await forgotPassword("user@example.com")(dispatch);
+
+      expect(dispatch).toHaveBeenCalledWith(resetPasswordRequest());
+      expect(resetPassword).toHaveBeenCalledWith({
+        username: "user@example.com",
+      });
+      expect(result).toEqual({ rateLimited: false });
+    });
+
+    it("returns rateLimited false without dispatching resetPasswordFailure for non-rate-limit errors", async () => {
+      const { resetPassword } = require("aws-amplify/auth");
+      const err = new Error("User does not exist");
+      err.name = "UserNotFoundException";
+      resetPassword.mockRejectedValue(err);
+
+      const result = await forgotPassword("unknown@example.com")(dispatch);
+
+      expect(dispatch).toHaveBeenCalledWith(resetPasswordRequest());
+      expect(dispatch).not.toHaveBeenCalledWith(
+        resetPasswordFailure(expect.anything()),
+      );
+      expect(result).toEqual({ rateLimited: false });
+    });
+
+    it("returns rateLimited true for LimitExceededException and TooManyRequestsException", async () => {
+      const { resetPassword } = require("aws-amplify/auth");
+
+      const limitErr = new Error("Attempt limit exceeded");
+      limitErr.name = "LimitExceededException";
+      resetPassword.mockRejectedValueOnce(limitErr);
+
+      expect(await forgotPassword("user@example.com")(dispatch)).toEqual({
+        rateLimited: true,
+      });
+
+      const tooManyErr = new Error("Too many requests");
+      tooManyErr.code = "TooManyRequestsException";
+      resetPassword.mockRejectedValueOnce(tooManyErr);
+
+      expect(await forgotPassword("user@example.com")(dispatch)).toEqual({
+        rateLimited: true,
+      });
     });
   });
 });
