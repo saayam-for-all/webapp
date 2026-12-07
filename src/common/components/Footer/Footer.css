@@ -4,7 +4,7 @@
 .footer {
   background-color: #333;
   /* Keep the last links above the two floating controls at the page bottom. */
-  padding: 24px 20px calc(100px + env(safe-area-inset-bottom, 0px));
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom, 0px));
   font-family: sans-serif;
   color: #fff;
 }
