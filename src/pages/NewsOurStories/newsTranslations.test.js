@@ -26,7 +26,7 @@ describe("News page translations", () => {
   });
 
   test("Urdu uses the expected CEO and consular phrases", () => {
-    expect(urdu.ARIA_UNIVERSITY_TITLE).toContain("ہمارے CEO");
+    expect(urdu.ARIA_UNIVERSITY_TITLE).toContain("ہمارے <ceo>CEO</ceo>");
     expect(urdu.INDIAN_CONSULAR_TITLE).toContain("بھارتی قونصل");
     expect(urdu.INDIAN_CONSULAR_DESC).toContain("بھارتی قونصلر ٹیم");
   });
