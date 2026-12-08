@@ -3230,3 +3230,82 @@ describe("HelpRequestForm — edit mode browser language default", () => {
     });
   });
 });
+
+describe("HelpRequestForm — attachment keyboard access", () => {
+  beforeEach(() => {
+    mockT.mockReset();
+    mockT.mockImplementation((text) => `mockTranslate(${text})`);
+  });
+
+  it("exposes Attach Files as a focusable button that opens the file picker", () => {
+    renderForm();
+
+    const attachFilesButton = screen.getByRole("button", {
+      name: "mockTranslate(ATTACH_FILES)",
+    });
+    expect(attachFilesButton).toHaveAttribute("type", "button");
+    expect(attachFilesButton.tabIndex).toBe(0);
+    attachFilesButton.focus();
+    expect(attachFilesButton).toHaveFocus();
+
+    const fileInput = document.getElementById("fileInput");
+    const openPicker = jest
+      .spyOn(fileInput, "click")
+      .mockImplementation(() => {});
+    fireEvent.click(attachFilesButton);
+
+    expect(openPicker).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the attached-file count button available to open the file list", async () => {
+    renderForm();
+
+    const fileInput = document.getElementById("fileInput");
+    fireEvent.change(fileInput, {
+      target: {
+        files: [
+          new File(["first file"], "first.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
+    expect(
+      await screen.findByRole("button", { name: "1 file attached" }),
+    ).toBeInTheDocument();
+
+    fireEvent.change(fileInput, {
+      target: {
+        files: [
+          new File(["second file"], "second.pdf", {
+            type: "application/pdf",
+          }),
+        ],
+      },
+    });
+    const countButton = await screen.findByRole("button", {
+      name: "2 files attached",
+    });
+
+    fireEvent.click(countButton);
+    expect(await screen.findByRole("dialog")).toHaveTextContent("first.pdf");
+    expect(screen.getByRole("dialog")).toHaveTextContent("second.pdf");
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    fireEvent.change(fileInput, {
+      target: {
+        files: [
+          new File(["third file"], "third.pdf", { type: "application/pdf" }),
+          new File(["fourth file"], "fourth.pdf", { type: "application/pdf" }),
+          new File(["fifth file"], "fifth.pdf", { type: "application/pdf" }),
+        ],
+      },
+    });
+
+    expect(
+      await screen.findByRole("button", { name: "5 files attached" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "mockTranslate(ATTACH_FILES)" }),
+    ).toBeDisabled();
+  });
+});
+

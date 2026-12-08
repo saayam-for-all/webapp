@@ -1937,20 +1937,21 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
 
                       {/* FILE ICON + COUNT COMBINED (Right-Aligned Box with Tooltip) */}
                       <div className="relative group">
-                        {/* Unified Outline Box */}
-                        <div
-                          className={`flex items-center gap-2 border border-gray-300 rounded-lg bg-white shadow-sm px-2 py-1 cursor-pointer select-none`}
-                          onClick={() => {
-                            if (
+                        <div className="flex items-center gap-2 border border-gray-300 rounded-lg bg-white shadow-sm px-2 py-1 select-none">
+                          {/* Paperclip Icon */}
+                          <button
+                            type="button"
+                            aria-label={t("ATTACH_FILES", {
+                              defaultValue: "Attach Files",
+                            })}
+                            title={t("ATTACH_FILES", {
+                              defaultValue: "Attach Files",
+                            })}
+                            disabled={
                               attachedFiles.length + uploadedFilesInfo.length >=
                               MAX_FILES
-                            )
-                              return;
-                            document.getElementById("fileInput").click();
-                          }}
-                        >
-                          {/* Paperclip Icon */}
-                          <div
+                            }
+                            onClick={() => fileInputRef.current?.click()}
                             className={`
                               flex items-center justify-center
                               w-10 h-10 rounded-full
@@ -1960,22 +1961,19 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
                                   uploadedFilesInfo.length >=
                                 MAX_FILES
                                   ? "bg-blue-300 cursor-not-allowed opacity-60"
-                                  : "bg-blue-600 hover:bg-blue-700"
+                                  : "bg-blue-600 hover:bg-blue-700 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                               }
                           `}
                           >
-                            <FiPaperclip size={18} />
-                          </div>
+                            <FiPaperclip size={18} aria-hidden="true" />
+                          </button>
 
-                          {/* File count text (no inner borders now) */}
                           {(attachedFiles.length > 0 ||
                             uploadedFilesInfo.length > 0) && (
-                            <span
+                            <button
+                              type="button"
                               className="text-sm text-gray-700 hover:bg-gray-200 rounded px-1 py-1"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setShowFilesDialog(true);
-                              }}
+                              onClick={() => setShowFilesDialog(true)}
                             >
                               {attachedFiles.length + uploadedFilesInfo.length}{" "}
                               {attachedFiles.length +
@@ -1983,7 +1981,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
                               1
                                 ? "file attached"
                                 : "files attached"}
-                            </span>
+                            </button>
                           )}
                         </div>
                         {/* Tooltip for errors */}
@@ -2830,3 +2828,4 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
 };
 
 export default HelpRequestForm;
+
