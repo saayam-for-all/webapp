@@ -138,7 +138,7 @@ const SkillSuggestions = ({
     <div className="mb-5">
       <label
         htmlFor="volunteer-skills-description"
-        className="block font-semibold mb-2"
+        className="block font-semibold text-lg mb-2"
       >
         {t("common:VOLUNTEER_SKILLS_DESCRIPTION", {
           defaultValue: "Description",

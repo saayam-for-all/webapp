@@ -274,7 +274,7 @@ const Skills = ({
         {enableSkillSuggestions
           ? t("common:VOLUNTEER_SKILLS_SELECTOR_HELPER", {
               defaultValue:
-                "Describe your skills in the box below to see suggestions, or choose them from the Skills picker. If you don't see a match, select the General category.",
+                "Describe your skills in the box below to see suggestions, or choose them from the Skills Picker. If you don't see a match, select the General category.",
             })
           : t("common:SKILLS_SELECTOR_PLACEHOLDER")}
       </p>

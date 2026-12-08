@@ -339,7 +339,7 @@ describe("Volunteer wizard GenAI selected skills (#2041)", () => {
     renderWizardSkills();
 
     const helper = screen.getByText(
-      "Describe your skills in the box below to see suggestions, or choose them from the Skills picker. If you don't see a match, select the General category.",
+      "Describe your skills in the box below to see suggestions, or choose them from the Skills Picker. If you don't see a match, select the General category.",
     );
 
     const description = screen.getByLabelText("Description");
@@ -348,6 +348,24 @@ describe("Volunteer wizard GenAI selected skills (#2041)", () => {
       helper.compareDocumentPosition(description) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("uses consistent typography for volunteer skills subheadings", () => {
+    renderWizardSkills();
+
+    const description = screen.getByText("Description", {
+      selector: "label",
+    });
+
+    const skillsPicker = screen.getByRole("heading", {
+      name: "Skills Picker",
+    });
+
+    const selectedSkills = screen.getByText("common:SELECTED_SKILLS");
+
+    [description, skillsPicker, selectedSkills].forEach((heading) => {
+      expect(heading).toHaveClass("text-lg", "font-semibold");
+    });
   });
 
   it("shows the Skills Picker heading above the manual picker", () => {
