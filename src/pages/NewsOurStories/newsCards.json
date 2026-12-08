@@ -14,10 +14,23 @@
     "titleKey": "ARIA_UNIVERSITY_TITLE",
     "descriptionKey": "ARIA_UNIVERSITY_DESC",
     "image": "/news/withRajaKandRaoC_SiliconAndhra.webp",
-    "titleLinks": {
-      "Raja Krishnamoorthi": "https://en.wikipedia.org/wiki/Raja_Krishnamoorthi",
-      "Rao Charagondla": "https://www.linkedin.com/in/charagondla/",
-      "Silicon Andhra (Aria) University": "https://aria.edu/"
+    "links": {
+      "raja": {
+        "text": "Raja Krishnamoorthi",
+        "url": "https://en.wikipedia.org/wiki/Raja_Krishnamoorthi"
+      },
+      "rao": {
+        "text": "Rao Charagondla",
+        "url": "https://www.linkedin.com/in/charagondla/"
+      },
+      "university": {
+        "text": "Silicon Andhra (Aria) University",
+        "url": "https://aria.edu/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
     }
   },
   {
