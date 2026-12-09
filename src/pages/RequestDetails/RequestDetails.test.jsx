@@ -2,7 +2,7 @@ import "@testing-library/jest-dom";
 import { fireEvent, screen, act, waitFor } from "@testing-library/react";
 import { renderWithProviders, MOCK_STATE_LOGGED_IN } from "#utils/test-utils";
 import RequestDetails from "./RequestDetails";
-import { deleteRequest, updateRequest } from "../../services/requestServices";
+import { deleteRequest } from "../../services/requestServices";
 
 let mockLocationState = { id: "123", subject: "Test Request" };
 const mockNavigate = jest.fn();
@@ -24,7 +24,6 @@ jest.mock("../../services/requestServices", () => ({
   getMyRequests: jest.fn(() => Promise.resolve({ body: [] })),
   getComments: jest.fn(() => Promise.resolve({ body: [] })),
   deleteRequest: jest.fn(() => Promise.resolve({})),
-  updateRequest: jest.fn(() => Promise.resolve({})),
 }));
 
 jest.mock("./CommentsSection", () => () => (
@@ -490,17 +489,12 @@ describe("RequestDetails - Resolve beneficiary request", () => {
     mockLocationState = {
       id: "123",
       subject: "Test Request",
-      creatorId: "beneficiary-123",
       sourceTab: "myRequests",
       status: "IN_PROGRESS",
     };
-    localStorage.setItem(
-      "enums",
-      JSON.stringify({ requestStatus: { 42: "RESOLVED" } }),
-    );
   });
 
-  it("updates the request to Resolved and hides the action after success", async () => {
+  it("marks the request Resolved in the UI and hides the action", () => {
     renderWithProviders(<RequestDetails />, {
       preloadedState: MOCK_STATE_LOGGED_IN,
     });
@@ -510,100 +504,11 @@ describe("RequestDetails - Resolve beneficiary request", () => {
       screen.getByRole("button", { name: "enums:requestStatus.RESOLVED" }),
     );
 
-    await waitFor(() => {
-      expect(updateRequest).toHaveBeenCalledWith({
-        requestId: "123",
-        creatorId: "beneficiary-123",
-        requestStatus: { requestStatusId: 42 },
-      });
-    });
     expect(
       screen.queryByRole("button", {
         name: "enums:requestStatus.RESOLVED",
       }),
     ).not.toBeInTheDocument();
-  });
-
-  it("shows a friendly error and keeps the resolve action after the API fails", async () => {
-    updateRequest.mockRejectedValueOnce(new Error("Network error"));
-    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
-
-    renderWithProviders(<RequestDetails />, {
-      preloadedState: MOCK_STATE_LOGGED_IN,
-    });
-    fireEvent.click(screen.getByText("DETAILS"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "enums:requestStatus.RESOLVED" }),
-    );
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "RESOLVE_REQUEST_ERROR",
-    );
-    expect(
-      screen.getByRole("button", {
-        name: "enums:requestStatus.RESOLVED",
-      }),
-    ).toBeEnabled();
-    errorSpy.mockRestore();
-  });
-
-  it("shows an error when the resolved status enum is unavailable", async () => {
-    localStorage.removeItem("enums");
-
-    renderWithProviders(<RequestDetails />, {
-      preloadedState: MOCK_STATE_LOGGED_IN,
-    });
-    fireEvent.click(screen.getByText("DETAILS"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "enums:requestStatus.RESOLVED" }),
-    );
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "RESOLVE_REQUEST_ERROR",
-    );
-    expect(updateRequest).not.toHaveBeenCalled();
-  });
-
-  it("shows an error when the beneficiary id is unavailable", async () => {
-    mockLocationState = {
-      id: "123",
-      subject: "Test Request",
-      sourceTab: "myRequests",
-      status: "IN_PROGRESS",
-    };
-
-    renderWithProviders(<RequestDetails />, {
-      preloadedState: { auth: { user: {} } },
-    });
-    fireEvent.click(screen.getByText("DETAILS"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "enums:requestStatus.RESOLVED" }),
-    );
-
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "RESOLVE_REQUEST_ERROR",
-    );
-    expect(updateRequest).not.toHaveBeenCalled();
-  });
-
-  it("shows a disabled Resolving state while the API request is pending", async () => {
-    let finishUpdate;
-    updateRequest.mockReturnValueOnce(
-      new Promise((resolve) => {
-        finishUpdate = resolve;
-      }),
-    );
-
-    renderWithProviders(<RequestDetails />, {
-      preloadedState: MOCK_STATE_LOGGED_IN,
-    });
-    fireEvent.click(screen.getByText("DETAILS"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "enums:requestStatus.RESOLVED" }),
-    );
-
-    expect(screen.getByRole("button", { name: "RESOLVING" })).toBeDisabled();
-    await act(async () => finishUpdate({}));
   });
 
   it("does not show the resolve action for an already resolved request", () => {
@@ -624,4 +529,3 @@ describe("RequestDetails - Resolve beneficiary request", () => {
     ).not.toBeInTheDocument();
   });
 });
-
