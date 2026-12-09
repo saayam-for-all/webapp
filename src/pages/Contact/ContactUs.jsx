@@ -347,6 +347,7 @@ const ContactUs = () => {
                   opacity: 0,
                   height: 0,
                   overflow: "hidden",
+                  pointerEvents: "none",
                 }}
               >
                 <label htmlFor="middleName">Middle Name</label>
@@ -354,7 +355,7 @@ const ContactUs = () => {
                   id="middleName"
                   name="middleName"
                   tabIndex={-1}
-                  autoComplete="off"
+                  autoComplete="new-password"
                   value={formData.middleName}
                   onChange={handleChange}
                 />
