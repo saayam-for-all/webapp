@@ -12,7 +12,6 @@ permissions:
 
 jobs:
   build:
-    name: Build and Test
     runs-on: ubuntu-latest
 
     steps:
@@ -35,9 +34,6 @@ jobs:
 
       - name: Run unit tests
         run: npm test -- --watch=false
-
-      - name: Build application
-        run: npm run build
 
       - name: Smoke test
         run: |
@@ -77,3 +73,6 @@ jobs:
           echo "ESLint outcome: $LINT_OUTCOME"
           echo "Dependency audit outcome: $AUDIT_OUTCOME"
           echo "Existing findings are temporarily non-blocking."
+
+      - name: Build application
+        run: npm run build
