@@ -65,7 +65,7 @@ describe("LoginPage", () => {
   it("renders the login form fields", () => {
     renderLogin();
     expect(screen.getByLabelText(/EMAIL/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/PASSWORD/i)).toBeInTheDocument();
+    expect(screen.getByLabelText("common:PASSWORD")).toBeInTheDocument();
   });
 
   it("identifies the login fields correctly to browser auto-fill", () => {
@@ -73,7 +73,7 @@ describe("LoginPage", () => {
     const emailInput = screen.getByLabelText(/EMAIL/i);
     expect(emailInput).toHaveAttribute("type", "email");
     expect(emailInput).toHaveAttribute("autocomplete", "username");
-    expect(screen.getByLabelText(/PASSWORD/i)).toHaveAttribute(
+    expect(screen.getByLabelText("common:PASSWORD")).toHaveAttribute(
       "autocomplete",
       "current-password",
     );
@@ -195,7 +195,7 @@ describe("LoginPage", () => {
     fireEvent.change(screen.getByLabelText(/EMAIL/i), {
       target: { value: "invalid-email" },
     });
-    fireEvent.change(screen.getByLabelText(/PASSWORD/i), {
+    fireEvent.change(screen.getByLabelText("common:PASSWORD"), {
       target: { value: "Secret123!" },
     });
     fireEvent.click(screen.getByRole("button", { name: /common:LOGIN/i }));
@@ -215,7 +215,7 @@ describe("LoginPage", () => {
     renderLogin();
 
     const emailInput = screen.getByLabelText(/EMAIL/i);
-    const passwordInput = screen.getByLabelText(/PASSWORD/i);
+    const passwordInput = screen.getByLabelText("common:PASSWORD");
 
     fireEvent.change(emailInput, {
       target: { value: "user@example.com" },
@@ -245,7 +245,7 @@ describe("LoginPage", () => {
     fireEvent.change(screen.getByLabelText(/EMAIL/i), {
       target: { value: "user@example.com" },
     });
-    fireEvent.change(screen.getByLabelText(/PASSWORD/i), {
+    fireEvent.change(screen.getByLabelText("common:PASSWORD"), {
       target: { value: "Secret123!" },
     });
 
@@ -274,13 +274,31 @@ describe("LoginPage", () => {
     fireEvent.change(screen.getByLabelText(/EMAIL/i), {
       target: { value: "user@example.com" },
     });
-    fireEvent.change(screen.getByLabelText(/PASSWORD/i), {
+    fireEvent.change(screen.getByLabelText("common:PASSWORD"), {
       target: { value: "Secret123!" },
     });
     fireEvent.click(screen.getByRole("button", { name: /common:LOGIN/i }));
 
     expect(
       await screen.findByText("auth:shared.network_error"),
+    ).toBeInTheDocument();
+  });
+
+  it("gives the password visibility toggle an accessible name that updates", () => {
+    renderLogin();
+    const passwordInput = screen.getByLabelText("common:PASSWORD");
+    expect(passwordInput).toHaveAttribute("type", "password");
+
+    const toggle = screen.getByRole("button", {
+      name: "auth:login.show_password",
+    });
+    expect(toggle).toHaveAttribute("type", "button");
+
+    fireEvent.click(toggle);
+
+    expect(passwordInput).toHaveAttribute("type", "text");
+    expect(
+      screen.getByRole("button", { name: "auth:login.hide_password" }),
     ).toBeInTheDocument();
   });
 });
