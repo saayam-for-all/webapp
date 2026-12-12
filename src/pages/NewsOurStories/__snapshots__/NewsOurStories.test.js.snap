@@ -80,12 +80,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(ARIA_UNIVERSITY_TITLE)
+                  <mock-trans
+                    data-i18n-key="ARIA_UNIVERSITY_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(ARIA_UNIVERSITY_DESC)
+                  <mock-trans
+                    data-i18n-key="ARIA_UNIVERSITY_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -341,12 +345,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(ARIA_UNIVERSITY_TITLE)
+                <mock-trans
+                  data-i18n-key="ARIA_UNIVERSITY_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(ARIA_UNIVERSITY_DESC)
+                <mock-trans
+                  data-i18n-key="ARIA_UNIVERSITY_DESC"
+                />
               </p>
             </div>
           </div>
