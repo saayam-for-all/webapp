@@ -8,6 +8,10 @@ import {
   getMyRequests,
   updateRequest,
   getEmergencyContactInfo,
+  addRequestComment,
+  getRequestComments,
+  updateRequestComment,
+  deleteRequestComment,
 } from "./requestServices";
 
 jest.mock("./api");
@@ -35,6 +39,65 @@ describe("requestServices", () => {
     it("propagates errors from api", async () => {
       api.put.mockRejectedValue(new Error("Network error"));
       await expect(updateRequest({})).rejects.toThrow("Network error");
+    });
+  });
+
+  describe("request comments", () => {
+    const requesterId = "SID-00-000-000-000-000-008";
+    const requestId = "REQ-000-000-000-0697";
+
+    it("getRequestComments posts to the list endpoint and returns data", async () => {
+      const mockData = { success: true, data: [] };
+      api.post.mockResolvedValue({ data: mockData });
+
+      const payload = { requesterId, requestId };
+      const result = await getRequestComments(payload);
+
+      expect(api.post).toHaveBeenCalledWith(
+        "v1/request/comments/list",
+        payload,
+      );
+      expect(result).toEqual(mockData);
+    });
+
+    it("addRequestComment posts the comment and returns data", async () => {
+      const mockData = { success: true, statusCode: 201 };
+      api.post.mockResolvedValue({ data: mockData });
+
+      const payload = { requesterId, requestId, comment: "Test comment" };
+      const result = await addRequestComment(payload);
+
+      expect(api.post).toHaveBeenCalledWith("v1/request/comments/", payload);
+      expect(result).toEqual(mockData);
+    });
+
+    it("updateRequestComment puts the updated comment and returns data", async () => {
+      const mockData = { success: true, statusCode: 200 };
+      api.put.mockResolvedValue({ data: mockData });
+
+      const payload = { requesterId, commentId: 2, comment: "Updated comment" };
+      const result = await updateRequestComment(payload);
+
+      expect(api.put).toHaveBeenCalledWith("v1/request/comments/", payload);
+      expect(result).toEqual(mockData);
+    });
+
+    it("deleteRequestComment sends the payload as the delete body", async () => {
+      const mockData = { success: true, statusCode: 200 };
+      api.delete.mockResolvedValue({ data: mockData });
+
+      const payload = { requesterId, commentId: 2 };
+      const result = await deleteRequestComment(payload);
+
+      expect(api.delete).toHaveBeenCalledWith("v1/request/comments/", {
+        data: payload,
+      });
+      expect(result).toEqual(mockData);
+    });
+
+    it("propagates errors from api", async () => {
+      api.post.mockRejectedValue(new Error("Network error"));
+      await expect(getRequestComments({})).rejects.toThrow("Network error");
     });
   });
 

@@ -11,6 +11,8 @@
   "PROFILE_SKILLS": "v1/volunteer/profileSkills",
   "PROFILE_AVAILABILITY": "v1/volunteer/availability",
   "GET_REQUEST_COMMENTS": "v1/request/getComments",
+  "REQUEST_COMMENTS": "v1/request/comments/",
+  "REQUEST_COMMENTS_LIST": "v1/request/comments/list",
   "CREATE_VOLUNTEER": "v1/volunteer/createNewVolunteer",
   "UPDATE_VOLUNTEER": "v1/volunteer/updateVolunteer",
   "CREATE_HELP_REQUEST": "v1/request/createRequest",
