@@ -109,6 +109,69 @@ describe("News page JSON integration", () => {
     expect(screen.getByText(/Nuestro CEO se reunió con/)).toBeTruthy();
   });
 
+  test("renders valid read-more links and hides placeholder links", async () => {
+    const instance = i18next.createInstance();
+
+    const validCard = {
+      ...testCard,
+      id: "integration_batch_read_more_valid",
+      titleKey: "VALID_READ_MORE_TITLE",
+      descriptionKey: "VALID_READ_MORE_DESC",
+      readMoreLink: "https://example.org/news",
+      links: {},
+    };
+
+    const placeholderCard = {
+      ...testCard,
+      id: "integration_batch_read_more_placeholder",
+      titleKey: "PLACEHOLDER_READ_MORE_TITLE",
+      descriptionKey: "PLACEHOLDER_READ_MORE_DESC",
+      readMoreLink: "#",
+      links: {},
+    };
+
+    newsCards.unshift(validCard, placeholderCard);
+
+    await instance.init({
+      lng: "en",
+      defaultNS: "news",
+      ns: ["news"],
+      resources: {
+        en: {
+          news: {
+            VALID_READ_MORE_TITLE: "Valid news article",
+            VALID_READ_MORE_DESC: "Article description",
+            PLACEHOLDER_READ_MORE_TITLE: "Placeholder news article",
+            PLACEHOLDER_READ_MORE_DESC: "Article description",
+            READ_MORE: "Read more",
+          },
+        },
+      },
+      interpolation: { escapeValue: false },
+      react: { useSuspense: false },
+    });
+
+    const { container } = render(
+      <I18nextProvider i18n={instance}>
+        <NewsOurStories />
+      </I18nextProvider>,
+    );
+
+    const cards = container.querySelectorAll(".news-card");
+
+    const link = within(cards[0]).getByRole("link", {
+      name: "Read more",
+    });
+
+    expect(link.getAttribute("href")).toBe(validCard.readMoreLink);
+    expect(link.getAttribute("target")).toBe("_blank");
+    expect(link.getAttribute("rel")).toBe("noopener noreferrer");
+
+    expect(
+      within(cards[1]).queryByRole("link", { name: "Read more" }),
+    ).toBeNull();
+  });
+
   test("renders five new JSON cards at the top without component changes", async () => {
     const instance = i18next.createInstance();
     const translations = { PAGINATION_PAGE: "Page {{page}}" };

@@ -7,41 +7,41 @@
   "JOIN_BODY": "Chat with our community and get in touch with different charity organizations!",
   "JOIN_BUTTON": "Join Our Community",
 
-  "EUROPE_ROADTRIP_TITLE": "From Frankfurt to Barcelona: Our CEO’s European Roadtrip",
-  "EUROPE_ROADTRIP_DESC": "Across a European roadtrip through Frankfurt, a nearby chateau village, Vienna and Barcelona, Our CEO crossed paths with Uwe Eberlein, an engineer from Jordan and families from Iraq, the UK and Slovenia, reflecting the power of human connection across cultures.",
+  "EUROPE_ROADTRIP_TITLE": "From Frankfurt to Barcelona: Our <ceo>CEO</ceo>’s European Roadtrip",
+  "EUROPE_ROADTRIP_DESC": "Across a European roadtrip through Frankfurt, a nearby chateau village, Vienna and Barcelona, Our <ceo>CEO</ceo> crossed paths with Uwe Eberlein, an engineer from Jordan and families from Iraq, the UK and Slovenia, reflecting the power of human connection across cultures.",
 
   "ARIA_UNIVERSITY_TITLE": "Our <ceo>CEO</ceo> with <raja>Raja Krishnamoorthi</raja> (D-IL) and <rao>Rao Charagondla</rao> at Aria University's 25th Anniversary",
   "ARIA_UNIVERSITY_DESC": "A memorable moment with <raja>Raja Krishnamoorthi</raja>, Democratic U.S. Representative for Illinois's 8th congressional district, and <rao>Rao Charagondla</rao> at the <university>Silicon Andhra (Aria) University</university> 25th Anniversary event.",
 
-  "WALMART_TITLE": "We Won a Walmart Spark Good Grant!",
-  "WALMART_DESC": "We won a Walmart Spark Good grant! 🎉 Thank you to Walmart Store #2486 on Stevens Creek Blvd in San Jose for supporting our digital infrastructure. This funding will help us scale our AWS cloud development and web hosting to serve the community efficiently. 💻✨ #TechForGood",
+  "WALMART_TITLE": "We Won a <grant>Walmart Spark Good Grant</grant>!",
+  "WALMART_DESC": "We won a <grant>Walmart Spark Good grant</grant>! 🎉 Thank you to <store>Walmart Store #2486</store> on Stevens Creek Blvd in San Jose for supporting our digital infrastructure. This funding will help us scale our AWS cloud development and web hosting to serve the community efficiently. 💻✨ #TechForGood",
 
-  "JENSEN_HUANG_TITLE": "With Jensen Huang, CEO of NVIDIA",
-  "JENSEN_HUANG_DESC": "Our CEO with Jensen Huang, CEO of NVIDIA at the IIT Bay Area Conference.",
+  "JENSEN_HUANG_TITLE": "With <jensen>Jensen Huang</jensen>, CEO of <nvidia>NVIDIA</nvidia>",
+  "JENSEN_HUANG_DESC": "Our <ceo>CEO</ceo> with <jensen>Jensen Huang</jensen>, CEO of <nvidia>NVIDIA</nvidia> at the IIT Bay Area Conference.",
 
-  "VISHAL_SIKKA_TITLE": "With Vishal Sikka, Founder and CEO of Hang Ten Systems",
-  "VISHAL_SIKKA_DESC": "An insightful exchange with Vishal Sikka on leadership, purpose-driven innovation, and building organizations that create long-term impact.",
+  "VISHAL_SIKKA_TITLE": "With <vishal>Vishal Sikka</vishal>, Founder and CEO of <company>Hang Ten Systems</company>",
+  "VISHAL_SIKKA_DESC": "An insightful exchange with <vishal>Vishal Sikka</vishal> on leadership, purpose-driven innovation, and building organizations that create long-term impact.",
 
-  "RAMESH_RAMANA_TITLE": "Our CEO with Ramesh Maturu and Ramana Yerneni",
-  "RAMESH_RAMANA_DESC": "A memorable moment at Carmel-by-the-Sea, California, reflecting on meaningful conversations and connections with Ramesh Maturu and Ramana Yerneni by the Pacific coast.",
+  "RAMESH_RAMANA_TITLE": "Our <ceo>CEO</ceo> with <ramesh>Ramesh Maturu</ramesh> and <ramana>Ramana Yerneni</ramana>",
+  "RAMESH_RAMANA_DESC": "A memorable moment at Carmel-by-the-Sea, California, reflecting on meaningful conversations and connections with <ramesh>Ramesh Maturu</ramesh> and <ramana>Ramana Yerneni</ramana> by the Pacific coast.",
 
   "SAN_RAMON_WALK_TITLE": "In Step with the Community: A 17-Mile Walk in San Ramon",
-  "SAN_RAMON_WALK_DESC": "Our CEO and Sateesh Mucharla participated in a 17-mile walk through San Ramon, California, championing wellness, unity, and public service.",
+  "SAN_RAMON_WALK_DESC": "Our <ceo>CEO</ceo> and <sateesh>Sateesh Mucharla</sateesh> participated in a 17-mile walk through San Ramon, California, championing wellness, unity, and public service.",
 
-  "INDIAN_CONSULAR_TITLE": "With Dr. Srikar Reddy Koppula, Indian Consul in SF, CA",
-  "INDIAN_CONSULAR_DESC": "Our CEO with the Indian Consular team during a community engagement event",
+  "INDIAN_CONSULAR_TITLE": "With <srikar>Dr. Srikar Reddy Koppula</srikar>, <consular>Indian Consul</consular> in SF, CA",
+  "INDIAN_CONSULAR_DESC": "Our <ceo>CEO</ceo> with the <consular>Indian Consular</consular> team during a community engagement event",
 
-  "AMIT_ZAVERY_TITLE": "Our CEO with Amit Zavery, President, CPO, and COO, ServiceNow; Board Member, Broadridge (NYSE:BR)",
+  "AMIT_ZAVERY_TITLE": "Our <ceo>CEO</ceo> with <amit>Amit Zavery</amit>, President, CPO, and COO, <servicenow>ServiceNow</servicenow>; Board Member, <broadridge>Broadridge</broadridge> (NYSE:BR)",
   "AMIT_ZAVERY_DESC": "Interaction during the IIT Bay Area Conference discussing leadership, innovation, and community impact.",
 
-  "MADHUSUDHAN_SAI_TITLE": "Our CEO with Madhusudhan Sai, global humanitarian and spiritual leader and President of Aria University, Anand Kuchibhotla",
+  "MADHUSUDHAN_SAI_TITLE": "Our <ceo>CEO</ceo> with <madhusudhan>Madhusudhan Sai</madhusudhan>, global humanitarian and spiritual leader and President of <university>Aria University</university>, <anand>Anand Kuchibhotla</anand>",
   "MADHUSUDHAN_SAI_DESC": "A meaningful meeting highlighting values of service, compassion, and purpose-driven initiatives.",
 
-  "MURALI_KRISHNAMURTHY_TITLE": "With Murali Krishnamurthy, CEO of Sankara Eye Foundation",
-  "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla in conversation with Murali Krishnamurthy, CEO of Sankara Eye Foundation, on strengthening collaborations to improve healthcare accessibility and community impact.",
+  "MURALI_KRISHNAMURTHY_TITLE": "With <murali>Murali Krishnamurthy</murali>, CEO of <foundation>Sankara Eye Foundation</foundation>",
+  "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla in conversation with <murali>Murali Krishnamurthy</murali>, CEO of <foundation>Sankara Eye Foundation</foundation>, on strengthening collaborations to improve healthcare accessibility and community impact.",
 
-  "JIMMY_PANETTA_TITLE": "Our CEO with U.S. Representative, Jimmy Panetta and San José City Council member, Domingo Candelas",
-  "JIMMY_PANETTA_DESC": "A productive discussion with U.S. Representative Jimmy Panetta and San José City Council member Domingo Candelas on social impact, healthcare accessibility, and collaborative efforts to uplift local communities.",
+  "JIMMY_PANETTA_TITLE": "Our <ceo>CEO</ceo> with U.S. Representative, <jimmy>Jimmy Panetta</jimmy> and <city>San José</city> City Council member, <domingo>Domingo Candelas</domingo>",
+  "JIMMY_PANETTA_DESC": "A productive discussion with U.S. Representative <jimmy>Jimmy Panetta</jimmy> and <city>San José</city> City Council member <domingo>Domingo Candelas</domingo> on social impact, healthcare accessibility, and collaborative efforts to uplift local communities.",
 
   "PAGINATION_LABEL": "News pagination",
   "PAGINATION_PREVIOUS": "Previous",

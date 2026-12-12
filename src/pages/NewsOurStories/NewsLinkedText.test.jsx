@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import i18next from "i18next";
 import { I18nextProvider } from "react-i18next";
 import NewsLinkedText from "./NewsLinkedText";
+import { getNewsPlainText } from "./newsTextUtils";
 
 jest.unmock("react-i18next");
 
@@ -46,6 +47,34 @@ async function renderWithLanguage(language) {
 }
 
 describe("NewsLinkedText", () => {
+  test("renders plain translations without a links configuration", async () => {
+    const instance = i18next.createInstance();
+
+    await instance.init({
+      lng: "en",
+      resources: {
+        en: {
+          news: {
+            PLAIN_TITLE: "Community volunteering event",
+          },
+        },
+      },
+      defaultNS: "news",
+      ns: ["news"],
+      interpolation: { escapeValue: false },
+      react: { useSuspense: false },
+    });
+
+    render(
+      <I18nextProvider i18n={instance}>
+        <NewsLinkedText translationKey="PLAIN_TITLE" />
+      </I18nextProvider>,
+    );
+
+    expect(screen.getByText("Community volunteering event")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+  });
+
   test("renders an English sentence with a clickable name", async () => {
     await renderWithLanguage("en");
 
@@ -64,5 +93,27 @@ describe("NewsLinkedText", () => {
     expect(screen.getAllByRole("link", { name: "Jensen Huang" })).toHaveLength(
       1,
     );
+  });
+});
+
+describe("News image alternative text", () => {
+  test("preserves localized paired placeholder labels", () => {
+    expect(getNewsPlainText("हमारे <ceo>CEO</ceo> के साथ")).toBe(
+      "हमारे CEO के साथ",
+    );
+  });
+
+  test("resolves self-closing placeholders", () => {
+    expect(getNewsPlainText("Meeting with <person/>", links)).toBe(
+      "Meeting with Jensen Huang",
+    );
+  });
+
+  test("preserves ordinary plain text", () => {
+    expect(getNewsPlainText("Community walk")).toBe("Community walk");
+  });
+
+  test("handles an unknown self-closing placeholder", () => {
+    expect(getNewsPlainText("News<unknown/>")).toBe("News");
   });
 });

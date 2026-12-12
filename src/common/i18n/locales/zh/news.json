@@ -7,41 +7,41 @@
   "JOIN_BODY": "与我们的社区聊天，并与不同的慈善机构取得联系！",
   "JOIN_BUTTON": "加入我们的社区",
 
-  "EUROPE_ROADTRIP_TITLE": "从法兰克福到巴塞罗那：我们CEO的欧洲公路之旅",
-  "EUROPE_ROADTRIP_DESC": "在途经法兰克福、附近一座拥有城堡的村庄、维也纳和巴塞罗那的欧洲公路旅行中，我们的CEO遇到了乌韦·埃伯莱因、一位来自约旦的工程师，以及来自伊拉克、英国和斯洛文尼亚的家庭，展现了跨文化人际交流的力量。",
+  "EUROPE_ROADTRIP_TITLE": "从法兰克福到巴塞罗那：我们<ceo>CEO</ceo>的欧洲公路之旅",
+  "EUROPE_ROADTRIP_DESC": "在途经法兰克福、附近一座拥有城堡的村庄、维也纳和巴塞罗那的欧洲公路旅行中，我们的<ceo>CEO</ceo>遇到了乌韦·埃伯莱因、一位来自约旦的工程师，以及来自伊拉克、英国和斯洛文尼亚的家庭，展现了跨文化人际交流的力量。",
 
   "ARIA_UNIVERSITY_TITLE": "我们的<ceo>CEO</ceo>与<raja>拉贾·克里希纳穆尔蒂</raja>（伊利诺伊州民主党人）和<rao>拉奥·查拉贡德拉</rao>一起庆祝阿里亚大学 25周年",
-  "ARIA_UNIVERSITY_DESC": "在硅安得拉大学（Aria）25周年庆典上，与伊利诺伊州第8国会选区的民主党众议员<raja>拉贾·克里希纳穆尔蒂</raja>和<rao>拉奥·查拉贡德拉</rao>共度难忘时刻。",
+  "ARIA_UNIVERSITY_DESC": "在<university>硅安得拉大学（Aria）</university>25周年庆典上，与伊利诺伊州第8国会选区的民主党众议员<raja>拉贾·克里希纳穆尔蒂</raja>和<rao>拉奥·查拉贡德拉</rao>共度难忘时刻。",
 
-  "WALMART_TITLE": "我们赢得了沃尔玛Spark Good资助！",
-  "WALMART_DESC": "我们赢得了沃尔玛Spark Good资助！🎉 感谢位于圣何塞Stevens Creek大道的沃尔玛商店#2486支持我们的数字基础设施。这笔资金将帮助我们扩大AWS云开发和网页托管，以高效服务社区。💻✨ #TechForGood",
+  "WALMART_TITLE": "我们赢得了<grant>沃尔玛Spark Good资助</grant>！",
+  "WALMART_DESC": "我们赢得了<grant>沃尔玛Spark Good资助</grant>！🎉 感谢位于圣何塞Stevens Creek大道的<store>沃尔玛商店#2486</store>支持我们的数字基础设施。这笔资金将帮助我们扩大AWS云开发和网页托管，以高效服务社区。💻✨ #TechForGood",
 
-  "JENSEN_HUANG_TITLE": "与NVIDIA首席执行官黄仁森（Jensen Huang）共同报道",
-  "JENSEN_HUANG_DESC": "我们的CEO与NVIDIA首席执行官Jensen Huang在IIT湾区会议上。",
+  "JENSEN_HUANG_TITLE": "与<nvidia>NVIDIA</nvidia>首席执行官<jensen>黄仁森（Jensen Huang）</jensen>共同报道",
+  "JENSEN_HUANG_DESC": "我们的<ceo>CEO</ceo>与<nvidia>NVIDIA</nvidia>首席执行官<jensen>Jensen Huang</jensen>在IIT湾区会议上。",
 
-  "VISHAL_SIKKA_TITLE": "与Hang Ten Systems的创始人兼首席执行官Vishal Sikka一起",
-  "VISHAL_SIKKA_DESC": "与Vishal Sikka就领导力、目标驱动创新以及打造能够创造长期影响的组织进行了深入的交流。",
+  "VISHAL_SIKKA_TITLE": "与<company>Hang Ten Systems</company>的创始人兼首席执行官<vishal>Vishal Sikka</vishal>一起",
+  "VISHAL_SIKKA_DESC": "与<vishal>Vishal Sikka</vishal>就领导力、目标驱动创新以及打造能够创造长期影响的组织进行了深入的交流。",
 
-  "RAMESH_RAMANA_TITLE": "我们的CEO与拉梅什·马图鲁和拉玛娜·耶尔内尼",
-  "RAMESH_RAMANA_DESC": "在加利福尼亚卡梅尔海滨，回顾与太平洋海岸的拉梅什·马图鲁和拉玛纳·耶尔内尼的深刻对话和联系，这是一个难忘的时刻。",
+  "RAMESH_RAMANA_TITLE": "我们的<ceo>CEO</ceo>与<ramesh>拉梅什·马图鲁</ramesh>和<ramana>拉玛娜·耶尔内尼</ramana>",
+  "RAMESH_RAMANA_DESC": "在加利福尼亚卡梅尔海滨，回顾与太平洋海岸的<ramesh>拉梅什·马图鲁</ramesh>和<ramana>拉玛纳·耶尔内尼</ramana>的深刻对话和联系，这是一个难忘的时刻。",
 
   "SAN_RAMON_WALK_TITLE": "与社区步调一致：圣拉蒙17英里徒步",
-  "SAN_RAMON_WALK_DESC": "我们的首席执行官和萨蒂什·穆查拉参加了一场穿越加利福尼亚圣拉蒙的17英里徒步，倡导健康、团结和公共服务。",
+  "SAN_RAMON_WALK_DESC": "我们的<ceo>首席执行官</ceo>和<sateesh>萨蒂什·穆查拉</sateesh>参加了一场穿越加利福尼亚圣拉蒙的17英里徒步，倡导健康、团结和公共服务。",
 
-  "INDIAN_CONSULAR_TITLE": "与印度驻旧金山领事Dr. Srikar Reddy Koppula对话",
-  "INDIAN_CONSULAR_DESC": "我们的CEO在一次社区参与活动中与印度领事团队。",
+  "INDIAN_CONSULAR_TITLE": "与<consular>印度驻旧金山领事</consular><srikar>Dr. Srikar Reddy Koppula</srikar>对话",
+  "INDIAN_CONSULAR_DESC": "我们的<ceo>CEO</ceo>在一次社区参与活动中与<consular>印度领事团队</consular>。",
 
-  "AMIT_ZAVERY_TITLE": "我们的CEO与ServiceNow总裁、首席产品官兼首席运营官阿米特·扎弗里；Broadridge（NYSE:BR）董事会成员",
+  "AMIT_ZAVERY_TITLE": "我们的<ceo>CEO</ceo>与<servicenow>ServiceNow</servicenow>总裁、首席产品官兼首席运营官<amit>阿米特·扎弗里</amit>；<broadridge>Broadridge</broadridge>（NYSE:BR）董事会成员",
   "AMIT_ZAVERY_DESC": "IIT湾区会议期间的互动，讨论领导力、创新和社区影响。",
 
-  "MADHUSUDHAN_SAI_TITLE": "我们的CEO与全球人道主义者及精神领袖Madhusudhan Sai，以及Aria University校长Anand Kuchibhotla",
+  "MADHUSUDHAN_SAI_TITLE": "我们的<ceo>CEO</ceo>与全球人道主义者及精神领袖<madhusudhan>Madhusudhan Sai</madhusudhan>，以及<university>Aria University</university>校长<anand>Anand Kuchibhotla</anand>",
   "MADHUSUDHAN_SAI_DESC": "一场有意义的会议，强调服务、同情和有使命感的价值观。",
 
-  "MURALI_KRISHNAMURTHY_TITLE": "与桑卡拉眼科基金会首席执行官穆拉利·克里希纳穆尔蒂",
-  "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla与Sankara Eye Foundation首席执行官Murali Krishnamurthy就加强合作以改善医疗可及性和社区影响力进行了对话。",
+  "MURALI_KRISHNAMURTHY_TITLE": "与<foundation>桑卡拉眼科基金会</foundation>首席执行官<murali>穆拉利·克里希纳穆尔蒂</murali>",
+  "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla与<foundation>Sankara Eye Foundation</foundation>首席执行官<murali>Murali Krishnamurthy</murali>就加强合作以改善医疗可及性和社区影响力进行了对话。",
 
-  "JIMMY_PANETTA_TITLE": "我们的CEO与美国众议员吉米·帕内塔及圣何塞市议员多明戈·坎德拉斯",
-  "JIMMY_PANETTA_DESC": "与美国众议员吉米·帕内塔和圣何塞市议员多明戈·坎德拉斯就社会影响、医疗可及性以及提升本地社区的协作努力进行了富有成效的讨论。",
+  "JIMMY_PANETTA_TITLE": "我们的<ceo>CEO</ceo>与美国众议员<jimmy>吉米·帕内塔</jimmy>及<city>圣何塞</city>市议员<domingo>多明戈·坎德拉斯</domingo>",
+  "JIMMY_PANETTA_DESC": "与美国众议员<jimmy>吉米·帕内塔</jimmy>和<city>圣何塞</city>市议员<domingo>多明戈·坎德拉斯</domingo>就社会影响、医疗可及性以及提升本地社区的协作努力进行了富有成效的讨论。",
 
   "PAGINATION_LABEL": "新闻分页",
   "PAGINATION_PREVIOUS": "上一页",
