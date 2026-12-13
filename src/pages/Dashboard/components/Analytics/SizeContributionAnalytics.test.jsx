@@ -123,6 +123,36 @@ describe("SizeContributionAnalytics", () => {
     );
   });
 
+  it("asks for valid dates when Custom is selected without dates", async () => {
+    render(<SizeContributionAnalytics />);
+    await waitFor(() => screen.getByText("Total Orgs"));
+    fireEvent.click(screen.getByText("Custom"));
+    expect(
+      screen.getAllByText("Select a valid start and end date."),
+    ).toHaveLength(2);
+    expect(
+      screen.queryByText("No data available for the selected period."),
+    ).not.toBeInTheDocument();
+    expect(getSizeContributionAnalytics).toHaveBeenCalledTimes(1);
+  });
+
+  it("asks for valid dates when the start date is after the end date", async () => {
+    render(<SizeContributionAnalytics />);
+    await waitFor(() => screen.getByText("Total Orgs"));
+    fireEvent.click(screen.getByText("Custom"));
+    fireEvent.change(screen.getByLabelText("Start date"), {
+      target: { value: "2026-04-01" },
+    });
+    fireEvent.change(screen.getByLabelText("End date"), {
+      target: { value: "2026-03-01" },
+    });
+    await waitFor(() =>
+      expect(
+        screen.getAllByText("Select a valid start and end date."),
+      ).toHaveLength(2),
+    );
+  });
+
   it("keeps preset data intact after loading a custom range", async () => {
     getSizeContributionAnalytics
       .mockResolvedValueOnce(MOCK)
