@@ -44,7 +44,7 @@ const RequestDetails = () => {
   const [findVolunteerDialogOpen, setFindVolunteerDialogOpen] = useState(false);
   const leadVolunteerName = "Ethan Marshall";
 
-  const requestId = id || location.state?.id;
+  const requestId = id || location.state?.id || location.state?.requestId;
   const currentUser = useSelector((state) => state.auth.user);
   const userDbId = useSelector((state) => state.auth.user?.userDbId);
 
@@ -83,9 +83,7 @@ const RequestDetails = () => {
   useEffect(() => {
     if (tab !== "Comments") return undefined;
 
-    const targetRequestId =
-      requestData?.requestId || requestData?.id || requestId;
-    if (!userDbId || !targetRequestId) {
+    if (!userDbId || !requestId) {
       setComments([]);
       setCommentsLoadError(true);
       setIsCommentsLoading(false);
@@ -97,9 +95,13 @@ const RequestDetails = () => {
     setCommentsLoadError(false);
     setIsCommentsLoading(true);
 
-    getRequestComments({ requesterId: userDbId, requestId: targetRequestId })
+    getRequestComments({ requesterId: userDbId, requestId })
       .then((response) => {
-        if (response?.success === false) {
+        if (
+          response?.success === false ||
+          response?.data?.success === false ||
+          response?.body?.success === false
+        ) {
           throw new Error("The comments request was unsuccessful.");
         }
 
@@ -120,6 +122,7 @@ const RequestDetails = () => {
                 item.requesterName ??
                 item.userName ??
                 item.authorName ??
+                item.createdByName ??
                 item.user?.name ??
                 "",
               message: item.message ?? item.comment ?? "",
@@ -147,7 +150,7 @@ const RequestDetails = () => {
     return () => {
       cancelled = true;
     };
-  }, [tab, requestId, requestData?.id, requestData?.requestId, userDbId]);
+  }, [tab, requestId, userDbId]);
 
   const getFullName = (...parts) => parts.filter(Boolean).join(" ").trim();
 
