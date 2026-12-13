@@ -8,9 +8,9 @@ import { useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import RequestButton from "../../common/components/RequestButton/RequestButton";
 import {
-  getComments,
   getMyRequests,
   deleteRequest,
+  getRequestComments,
 } from "../../services/requestServices";
 import HelpRequestForm from "../HelpRequest/HelpRequestForm";
 import CommentsSection from "./CommentsSection";
@@ -35,6 +35,8 @@ const RequestDetails = () => {
   const { id } = useParams();
   const [requestData, setRequestData] = useState(undefined);
   const [comments, setComments] = useState([]);
+  const [isCommentsLoading, setIsCommentsLoading] = useState(false);
+  const [commentsLoadError, setCommentsLoadError] = useState(false);
   const [tab, setTab] = useState("Comments");
   const [isEditing, setIsEditing] = useState(false);
   const navigate = useNavigate();
@@ -42,7 +44,7 @@ const RequestDetails = () => {
   const [findVolunteerDialogOpen, setFindVolunteerDialogOpen] = useState(false);
   const leadVolunteerName = "Ethan Marshall";
 
-  const requestId = id || location.state?.id;
+  const requestId = id || location.state?.id || location.state?.requestId;
   const currentUser = useSelector((state) => state.auth.user);
   const userDbId = useSelector((state) => state.auth.user?.userDbId);
 
@@ -76,12 +78,63 @@ const RequestDetails = () => {
         })
         .catch(() => {});
     }
-    getComments()
-      .then((res) => {
-        setComments(res["body"]);
-      })
-      .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (tab !== "Comments") return undefined;
+
+    if (!userDbId || !requestId) {
+      setComments([]);
+      setCommentsLoadError(true);
+      setIsCommentsLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setComments([]);
+    setCommentsLoadError(false);
+    setIsCommentsLoading(true);
+
+    getRequestComments({ requesterId: userDbId, requestId })
+      .then((response) => {
+        if (response?.success === false) {
+          throw new Error("The comments request was unsuccessful.");
+        }
+
+        const result = response?.data ?? response?.body ?? response;
+        const commentList = Array.isArray(result)
+          ? result
+          : Array.isArray(result?.comments)
+            ? result.comments
+            : [];
+
+        if (!cancelled) {
+          setComments(
+            commentList.map((item) => ({
+              ...item,
+              id: item.commentId ?? item.id,
+              name: item.requesterName ?? item.name ?? "",
+              message: item.comment ?? item.message ?? "",
+              date: item.createdAt ?? item.date ?? "",
+            })),
+          );
+        }
+      })
+      .catch((error) => {
+        console.error("Failed to load request comments:", error);
+        if (!cancelled) {
+          setComments([]);
+          setCommentsLoadError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsCommentsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, requestId, userDbId]);
 
   const getFullName = (...parts) => parts.filter(Boolean).join(" ").trim();
 
@@ -458,7 +511,11 @@ const RequestDetails = () => {
                 {showEmergency ? (
                   <EmergencyContact embedded />
                 ) : tab === "Comments" ? (
-                  <CommentsSection comments={comments} />
+                  <CommentsSection
+                    comments={comments}
+                    isLoading={isCommentsLoading}
+                    hasLoadError={commentsLoadError}
+                  />
                 ) : tab === "Volunteers" ? (
                   <HelpingVolunteers />
                 ) : (

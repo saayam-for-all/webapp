@@ -9,6 +9,9 @@ jest.mock("react-i18next", () => ({
     t: (key) => {
       const translations = {
         NO_COMMENTS_FOUND: "No comments found",
+        NO_COMMENTS_FOR_REQUEST: "No comments found for this request",
+        LOADING_COMMENTS: "Loading comments...",
+        COMMENTS_LOAD_ERROR: "Could not load comments for this request.",
         SORT_BY: "Sort by",
         NEWEST: "Newest",
         OLDEST: "Oldest",
@@ -57,7 +60,21 @@ describe("CommentsSection", () => {
 
   it("displays NO_COMMENTS_FOUND when comments array is empty", () => {
     renderWithI18n(<CommentsSection comments={[]} />);
-    expect(screen.getByText("No comments found")).toBeInTheDocument();
+    expect(screen.getByText("No comments found for this request")).toBeInTheDocument();
+  });
+
+  it("displays the loading state while comments are loading", () => {
+    renderWithI18n(<CommentsSection comments={[]} isLoading />);
+
+    expect(screen.getByRole("status")).toHaveTextContent("Loading comments...");
+  });
+
+  it("displays an error state when comments cannot be loaded", () => {
+    renderWithI18n(<CommentsSection comments={[]} hasLoadError />);
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Could not load comments for this request.",
+    );
   });
 
   it("displays NO_COMMENTS_FOUND when search returns no results", () => {

@@ -497,5 +497,8 @@
   "Beneficiary ID / Creator ID": "مستفید آئی ڈی / تخلیق کار آئی ڈی",
   "Lead Volunteer ID": "مرکزی رضاکار آئی ڈی",
   "OR_LABEL": "یا",
-  "SEARCH_BUTTON": "تلاش کریں"
+  "SEARCH_BUTTON": "تلاش کریں",
+  "NO_COMMENTS_FOR_REQUEST": "اس درخواست کے لیے کوئی تبصرہ نہیں ملا",
+  "LOADING_COMMENTS": "تبصرے لوڈ ہو رہے ہیں...",
+  "COMMENTS_LOAD_ERROR": "اس درخواست کے تبصرے لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔"
 }

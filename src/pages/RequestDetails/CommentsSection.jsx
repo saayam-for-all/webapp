@@ -15,7 +15,11 @@ import SearchCancelIconButton from "../../common/components/SearchCancelIconButt
   });
   */
 
-const CommentsSection = ({ comments = [] }) => {
+const CommentsSection = ({
+  comments = [],
+  isLoading = false,
+  hasLoadError = false,
+}) => {
   const { t } = useTranslation();
   const [comment, setComment] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
@@ -212,7 +216,15 @@ const CommentsSection = ({ comments = [] }) => {
           </div>
 
           {/* Comments list or empty state */}
-          {filteredComments.length > 0 ? (
+          {isLoading ? (
+            <div className="text-center text-gray-500 py-8" role="status">
+              {t("LOADING_COMMENTS")}
+            </div>
+          ) : hasLoadError ? (
+            <div className="text-center text-red-600 py-8" role="alert">
+              {t("COMMENTS_LOAD_ERROR")}
+            </div>
+          ) : filteredComments.length > 0 ? (
             <>
               {currentComments.map((comment) => {
                 const { message, name, date, id } = comment;
@@ -261,7 +273,9 @@ const CommentsSection = ({ comments = [] }) => {
             </>
           ) : (
             <div className="text-center text-gray-500 py-8">
-              {t("NO_COMMENTS_FOUND")}
+              {searchText
+                ? t("NO_COMMENTS_FOUND")
+                : t("NO_COMMENTS_FOR_REQUEST")}
             </div>
           )}
         </div>
