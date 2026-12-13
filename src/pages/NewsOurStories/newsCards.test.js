@@ -15,7 +15,8 @@ describe("News card configuration", () => {
       expect(card.titleKey).toEqual(expect.any(String));
       expect(card.descriptionKey).toEqual(expect.any(String));
       expect(card.image).toEqual(expect.any(String));
-      expect(card.titleLinks).toEqual(expect.any(Object));
+      expect(card.links).toEqual(expect.any(Object));
+      expect(card.titleLinks).toBeUndefined();
     });
   });
 
@@ -47,8 +48,11 @@ describe("News card configuration", () => {
 
   test("all configured hyperlinks use HTTPS", () => {
     newsCards.forEach((card) => {
-      Object.entries(card.titleLinks).forEach(([name, url]) => {
-        expect(name.trim().length).toBeGreaterThan(0);
+      Object.entries(card.links).forEach(([name, { text, url }]) => {
+        expect(name).toMatch(/^[a-zA-Z][a-zA-Z0-9]*$/);
+        expect(typeof text).toBe("string");
+        expect(typeof url).toBe("string");
+        expect(text.trim().length).toBeGreaterThan(0);
         expect(url).toMatch(/^https:\/\//);
       });
     });

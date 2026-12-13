@@ -53,12 +53,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(EUROPE_ROADTRIP_TITLE)
+                  <mock-trans
+                    data-i18n-key="EUROPE_ROADTRIP_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(EUROPE_ROADTRIP_DESC)
+                  <mock-trans
+                    data-i18n-key="EUROPE_ROADTRIP_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -80,12 +84,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(ARIA_UNIVERSITY_TITLE)
+                  <mock-trans
+                    data-i18n-key="ARIA_UNIVERSITY_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(ARIA_UNIVERSITY_DESC)
+                  <mock-trans
+                    data-i18n-key="ARIA_UNIVERSITY_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -107,12 +115,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(WALMART_TITLE)
+                  <mock-trans
+                    data-i18n-key="WALMART_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(WALMART_DESC)
+                  <mock-trans
+                    data-i18n-key="WALMART_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -134,12 +146,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(JENSEN_HUANG_TITLE)
+                  <mock-trans
+                    data-i18n-key="JENSEN_HUANG_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(JENSEN_HUANG_DESC)
+                  <mock-trans
+                    data-i18n-key="JENSEN_HUANG_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -161,12 +177,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(VISHAL_SIKKA_TITLE)
+                  <mock-trans
+                    data-i18n-key="VISHAL_SIKKA_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(VISHAL_SIKKA_DESC)
+                  <mock-trans
+                    data-i18n-key="VISHAL_SIKKA_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -188,12 +208,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(RAMESH_RAMANA_TITLE)
+                  <mock-trans
+                    data-i18n-key="RAMESH_RAMANA_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(RAMESH_RAMANA_DESC)
+                  <mock-trans
+                    data-i18n-key="RAMESH_RAMANA_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -314,12 +338,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(EUROPE_ROADTRIP_TITLE)
+                <mock-trans
+                  data-i18n-key="EUROPE_ROADTRIP_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(EUROPE_ROADTRIP_DESC)
+                <mock-trans
+                  data-i18n-key="EUROPE_ROADTRIP_DESC"
+                />
               </p>
             </div>
           </div>
@@ -341,12 +369,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(ARIA_UNIVERSITY_TITLE)
+                <mock-trans
+                  data-i18n-key="ARIA_UNIVERSITY_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(ARIA_UNIVERSITY_DESC)
+                <mock-trans
+                  data-i18n-key="ARIA_UNIVERSITY_DESC"
+                />
               </p>
             </div>
           </div>
@@ -368,12 +400,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(WALMART_TITLE)
+                <mock-trans
+                  data-i18n-key="WALMART_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(WALMART_DESC)
+                <mock-trans
+                  data-i18n-key="WALMART_DESC"
+                />
               </p>
             </div>
           </div>
@@ -395,12 +431,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(JENSEN_HUANG_TITLE)
+                <mock-trans
+                  data-i18n-key="JENSEN_HUANG_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(JENSEN_HUANG_DESC)
+                <mock-trans
+                  data-i18n-key="JENSEN_HUANG_DESC"
+                />
               </p>
             </div>
           </div>
@@ -422,12 +462,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(VISHAL_SIKKA_TITLE)
+                <mock-trans
+                  data-i18n-key="VISHAL_SIKKA_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(VISHAL_SIKKA_DESC)
+                <mock-trans
+                  data-i18n-key="VISHAL_SIKKA_DESC"
+                />
               </p>
             </div>
           </div>
@@ -449,12 +493,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(RAMESH_RAMANA_TITLE)
+                <mock-trans
+                  data-i18n-key="RAMESH_RAMANA_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(RAMESH_RAMANA_DESC)
+                <mock-trans
+                  data-i18n-key="RAMESH_RAMANA_DESC"
+                />
               </p>
             </div>
           </div>
