@@ -168,7 +168,19 @@ const SizeContributionAnalytics = () => {
     sizeData.reduce((sum, d) => sum + d.count, 0) ||
     contributionSlices.reduce((sum, s) => sum + s.value, 0);
 
+  // Custom range needs both dates, and the start can't be after the end.
+  const needsDates =
+    range === "custom" &&
+    (!customStart || !customEnd || customStart > customEnd);
+
   const renderBody = (isEmpty, chart) => {
+    if (needsDates) {
+      return (
+        <div className="flex items-center justify-center h-64 text-gray-400 text-sm">
+          Select a valid start and end date.
+        </div>
+      );
+    }
     if (loading) {
       return (
         <div className="flex items-center justify-center h-64 text-gray-500">
