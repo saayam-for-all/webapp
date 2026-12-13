@@ -23,6 +23,7 @@ jest.mock("react-i18next", () => ({
 jest.mock("../../services/requestServices", () => ({
   getMyRequests: jest.fn(() => Promise.resolve({ body: [] })),
   getComments: jest.fn(() => Promise.resolve({ body: [] })),
+  getRequestComments: jest.fn(() => Promise.resolve({ data: [] })),
   deleteRequest: jest.fn(() => Promise.resolve({})),
 }));
 

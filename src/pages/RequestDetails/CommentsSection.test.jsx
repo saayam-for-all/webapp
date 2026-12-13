@@ -9,6 +9,7 @@ jest.mock("react-i18next", () => ({
     t: (key) => {
       const translations = {
         NO_COMMENTS_FOUND: "No comments found",
+        NO_COMMENTS_FOR_REQUEST: "No comments found for this request",
         SORT_BY: "Sort by",
         NEWEST: "Newest",
         OLDEST: "Oldest",
@@ -57,7 +58,7 @@ describe("CommentsSection", () => {
 
   it("displays NO_COMMENTS_FOUND when comments array is empty", () => {
     renderWithI18n(<CommentsSection comments={[]} />);
-    expect(screen.getByText("No comments found")).toBeInTheDocument();
+    expect(screen.getByText("No comments found for this request")).toBeInTheDocument();
   });
 
   it("displays NO_COMMENTS_FOUND when search returns no results", () => {
