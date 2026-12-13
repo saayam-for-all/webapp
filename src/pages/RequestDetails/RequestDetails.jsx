@@ -97,11 +97,7 @@ const RequestDetails = () => {
 
     getRequestComments({ requesterId: userDbId, requestId })
       .then((response) => {
-        if (
-          response?.success === false ||
-          response?.data?.success === false ||
-          response?.body?.success === false
-        ) {
+        if (response?.success === false) {
           throw new Error("The comments request was unsuccessful.");
         }
 
@@ -114,24 +110,12 @@ const RequestDetails = () => {
 
         if (!cancelled) {
           setComments(
-            commentList.map((item, index) => ({
+            commentList.map((item) => ({
               ...item,
-              id: item.id ?? item.commentId ?? index,
-              name:
-                item.name ??
-                item.requesterName ??
-                item.userName ??
-                item.authorName ??
-                item.createdByName ??
-                item.user?.name ??
-                "",
-              message: item.message ?? item.comment ?? "",
-              date:
-                item.date ??
-                item.createdAt ??
-                item.createdDate ??
-                item.commentDate ??
-                "",
+              id: item.commentId ?? item.id,
+              name: item.requesterName ?? item.name ?? "",
+              message: item.comment ?? item.message ?? "",
+              date: item.createdAt ?? item.date ?? "",
             })),
           );
         }

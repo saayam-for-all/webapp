@@ -506,6 +506,12 @@ describe("RequestDetails request comments list", () => {
             comment: "Thank you for the help.",
             createdAt: "2026-12-12T10:00:00Z",
           },
+          {
+            id: "comment-2",
+            name: "Maya Patel",
+            message: "A second comment.",
+            date: "2026-12-12T11:00:00Z",
+          },
         ],
       },
     });
@@ -521,6 +527,9 @@ describe("RequestDetails request comments list", () => {
       });
       expect(screen.getByTestId("comments-section")).toHaveTextContent(
         '"message":"Thank you for the help."',
+      );
+      expect(screen.getByTestId("comments-section")).toHaveTextContent(
+        '"name":"Maya Patel"',
       );
     });
 
@@ -575,6 +584,21 @@ describe("RequestDetails request comments list", () => {
     });
 
     errorSpy.mockRestore();
+  });
+
+  it("shows an error when the comments API reports an unsuccessful response", async () => {
+    getRequestComments.mockResolvedValueOnce({ success: false });
+
+    renderWithProviders(<RequestDetails />, {
+      preloadedState: MOCK_STATE_LOGGED_IN,
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId("comments-section")).toHaveAttribute(
+        "data-has-load-error",
+        "true",
+      );
+    });
   });
 
   it("shows the error state when requester identity is unavailable", async () => {
