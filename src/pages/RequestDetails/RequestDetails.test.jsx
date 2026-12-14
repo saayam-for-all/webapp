@@ -2,7 +2,13 @@ import "@testing-library/jest-dom";
 import { fireEvent, screen, act, waitFor } from "@testing-library/react";
 import { renderWithProviders, MOCK_STATE_LOGGED_IN } from "#utils/test-utils";
 import RequestDetails from "./RequestDetails";
-import { deleteRequest, getRequestComments } from "../../services/requestServices";
+import {
+  deleteRequest,
+  getRequestComments,
+  addRequestComment,
+  updateRequestComment,
+  deleteRequestComment,
+} from "../../services/requestServices";
 
 let mockLocationState = { id: "123", subject: "Test Request" };
 const mockNavigate = jest.fn();
@@ -24,18 +30,44 @@ jest.mock("../../services/requestServices", () => ({
   getMyRequests: jest.fn(() => Promise.resolve({ body: [] })),
   getComments: jest.fn(() => Promise.resolve({ body: [] })),
   getRequestComments: jest.fn(() => Promise.resolve({ data: [] })),
+  addRequestComment: jest.fn(() => Promise.resolve({ success: true })),
+  updateRequestComment: jest.fn(() => Promise.resolve({ success: true })),
+  deleteRequestComment: jest.fn(() => Promise.resolve({ success: true })),
   deleteRequest: jest.fn(() => Promise.resolve({})),
 }));
 
-jest.mock("./CommentsSection", () => (props) => (
-  <div
-    data-testid="comments-section"
-    data-is-loading={String(props.isLoading)}
-    data-has-load-error={String(props.hasLoadError)}
-  >
-    {JSON.stringify(props.comments)}
-  </div>
-));
+// Holds the result of the last comment action the mock CommentsSection ran.
+let mockLastCommentAction = null;
+jest.mock("./CommentsSection", () => (props) => {
+  const run = (action) => {
+    mockLastCommentAction = action().then(
+      () => "ok",
+      (error) => `error: ${error.message}`,
+    );
+  };
+  return (
+    <div
+      data-testid="comments-section"
+      data-is-loading={String(props.isLoading)}
+      data-has-load-error={String(props.hasLoadError)}
+    >
+      {JSON.stringify(props.comments)}
+      <button onClick={() => run(() => props.onAddComment("New comment"))}>
+        mock add comment
+      </button>
+      <button
+        onClick={() =>
+          run(() => props.onEditComment("comment-1", "Edited comment"))
+        }
+      >
+        mock edit comment
+      </button>
+      <button onClick={() => run(() => props.onDeleteComment("comment-1"))}>
+        mock delete comment
+      </button>
+    </div>
+  );
+});
 jest.mock("./HelpingVolunteers", () => {
   const MockHelpingVolunteers = (props) => (
     <div data-testid="helping-volunteers">
@@ -613,6 +645,129 @@ describe("RequestDetails request comments list", () => {
       );
     });
     expect(getRequestComments).not.toHaveBeenCalled();
+  });
+});
+
+describe("RequestDetails request comment actions", () => {
+  const savedComment = {
+    commentId: "comment-1",
+    requesterName: "Ravi Kumar",
+    comment: "Saved on the server",
+    createdAt: "2026-12-12T10:00:00Z",
+  };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockLastCommentAction = null;
+    mockLocationState = { id: "123", subject: "Test Request" };
+  });
+
+  const renderAndWaitForList = async (
+    preloadedState = MOCK_STATE_LOGGED_IN,
+  ) => {
+    renderWithProviders(<RequestDetails />, { preloadedState });
+    await waitFor(() => expect(getRequestComments).toHaveBeenCalledTimes(1));
+    await waitFor(() =>
+      expect(screen.getByTestId("comments-section")).toHaveAttribute(
+        "data-is-loading",
+        "false",
+      ),
+    );
+  };
+
+  const clickAndSettle = async (label) => {
+    fireEvent.click(screen.getByRole("button", { name: label }));
+    let result;
+    await act(async () => {
+      result = await mockLastCommentAction;
+    });
+    return result;
+  };
+
+  it("adds a comment with requesterId, requestId and comment, then reloads the list", async () => {
+    await renderAndWaitForList();
+    getRequestComments.mockResolvedValueOnce({ data: [savedComment] });
+
+    expect(await clickAndSettle("mock add comment")).toBe("ok");
+
+    expect(addRequestComment).toHaveBeenCalledWith({
+      requesterId: "SID-00-000-001",
+      requestId: "123",
+      comment: "New comment",
+    });
+    expect(getRequestComments).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("comments-section")).toHaveTextContent(
+      '"message":"Saved on the server"',
+    );
+  });
+
+  it("updates a comment with requesterId, commentId and comment, then reloads the list", async () => {
+    await renderAndWaitForList();
+
+    expect(await clickAndSettle("mock edit comment")).toBe("ok");
+
+    expect(updateRequestComment).toHaveBeenCalledWith({
+      requesterId: "SID-00-000-001",
+      commentId: "comment-1",
+      comment: "Edited comment",
+    });
+    expect(getRequestComments).toHaveBeenCalledTimes(2);
+  });
+
+  it("deletes a comment with requesterId and commentId, then reloads the list", async () => {
+    await renderAndWaitForList();
+
+    expect(await clickAndSettle("mock delete comment")).toBe("ok");
+
+    expect(deleteRequestComment).toHaveBeenCalledWith({
+      requesterId: "SID-00-000-001",
+      commentId: "comment-1",
+    });
+    expect(getRequestComments).toHaveBeenCalledTimes(2);
+  });
+
+  it("rejects when the API reports an unsuccessful response and does not reload", async () => {
+    await renderAndWaitForList();
+    addRequestComment.mockResolvedValueOnce({ success: false });
+
+    expect(await clickAndSettle("mock add comment")).toMatch(/^error:/);
+    expect(getRequestComments).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects when the API call fails", async () => {
+    await renderAndWaitForList();
+    deleteRequestComment.mockRejectedValueOnce(new Error("Network error"));
+
+    expect(await clickAndSettle("mock delete comment")).toBe(
+      "error: Network error",
+    );
+  });
+
+  it("keeps the current list when reloading after an action fails", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    getRequestComments.mockResolvedValueOnce({ data: [savedComment] });
+    await renderAndWaitForList();
+    getRequestComments.mockRejectedValueOnce(new Error("Reload failed"));
+
+    expect(await clickAndSettle("mock edit comment")).toBe("ok");
+
+    expect(screen.getByTestId("comments-section")).toHaveTextContent(
+      '"message":"Saved on the server"',
+    );
+    expect(screen.getByTestId("comments-section")).toHaveAttribute(
+      "data-has-load-error",
+      "false",
+    );
+    errorSpy.mockRestore();
+  });
+
+  it("does not call the API when the requester ID is missing", async () => {
+    renderWithProviders(<RequestDetails />, {
+      preloadedState: { auth: { user: {} } },
+    });
+
+    expect(await clickAndSettle("mock add comment")).toMatch(/^error:/);
+    expect(addRequestComment).not.toHaveBeenCalled();
   });
 });
 

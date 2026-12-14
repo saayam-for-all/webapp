@@ -1,5 +1,11 @@
 import React from "react";
-import { render, screen, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  fireEvent,
+  waitFor,
+  act,
+} from "@testing-library/react";
 import "@testing-library/jest-dom";
 import CommentsSection from "./CommentsSection";
 
@@ -21,6 +27,15 @@ jest.mock("react-i18next", () => ({
         comments: "comments",
         "Rows per view": "Rows per view",
         writeComment: "Write a comment",
+        SAVE: "Save",
+        CANCEL: "Cancel",
+        DELETE_ACTION: "Delete",
+        EDIT_COMMENT: "Edit comment",
+        DELETE_COMMENT: "Delete comment",
+        DELETE_COMMENT_CONFIRM: "Are you sure you want to delete this comment?",
+        COMMENT_ADD_ERROR: "Could not add your comment. Please try again.",
+        COMMENT_UPDATE_ERROR: "Could not update the comment. Please try again.",
+        COMMENT_DELETE_ERROR: "Could not delete the comment. Please try again.",
       };
       return translations[key] || key;
     },
@@ -30,6 +45,12 @@ jest.mock("react-i18next", () => ({
 const renderWithI18n = (component) => {
   return render(component);
 };
+
+// The send button is the blue circular button next to the textarea.
+const getSendButton = () =>
+  screen
+    .getAllByRole("button")
+    .find((btn) => btn.className?.includes("rounded-full"));
 
 describe("CommentsSection", () => {
   const mockComments = [
@@ -60,7 +81,9 @@ describe("CommentsSection", () => {
 
   it("displays NO_COMMENTS_FOUND when comments array is empty", () => {
     renderWithI18n(<CommentsSection comments={[]} />);
-    expect(screen.getByText("No comments found for this request")).toBeInTheDocument();
+    expect(
+      screen.getByText("No comments found for this request"),
+    ).toBeInTheDocument();
   });
 
   it("displays the loading state while comments are loading", () => {
@@ -156,20 +179,77 @@ describe("CommentsSection", () => {
     expect(screen.getByRole("button", { name: "2" })).toBeInTheDocument();
   });
 
-  it("handles comment submission", () => {
-    renderWithI18n(<CommentsSection comments={mockComments} />);
+  it("handles comment submission", async () => {
+    const onAddComment = jest.fn(() => Promise.resolve());
+    renderWithI18n(
+      <CommentsSection comments={mockComments} onAddComment={onAddComment} />,
+    );
+
+    const textarea = screen.getByPlaceholderText(/Write a comment/i);
+    fireEvent.change(textarea, { target: { value: "  New comment  " } });
+
+    fireEvent.click(getSendButton());
+
+    expect(onAddComment).toHaveBeenCalledWith("New comment");
+    await waitFor(() => expect(textarea.value).toBe(""));
+  });
+
+  it("disables the send button until a comment is typed", () => {
+    const onAddComment = jest.fn();
+    renderWithI18n(
+      <CommentsSection comments={mockComments} onAddComment={onAddComment} />,
+    );
+
+    expect(getSendButton()).toBeDisabled();
+
+    fireEvent.change(screen.getByPlaceholderText(/Write a comment/i), {
+      target: { value: "   " },
+    });
+    expect(getSendButton()).toBeDisabled();
+
+    fireEvent.click(getSendButton());
+    expect(onAddComment).not.toHaveBeenCalled();
+  });
+
+  it("keeps the typed comment and shows an error when adding fails", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const onAddComment = jest.fn(() => Promise.reject(new Error("fail")));
+    renderWithI18n(
+      <CommentsSection comments={mockComments} onAddComment={onAddComment} />,
+    );
 
     const textarea = screen.getByPlaceholderText(/Write a comment/i);
     fireEvent.change(textarea, { target: { value: "New comment" } });
+    fireEvent.click(getSendButton());
 
-    // The send button is the blue circular button next to textarea
-    const submitButton = screen
-      .getAllByRole("button")
-      .find((btn) => btn.className?.includes("bg-blue-500"));
-    expect(submitButton).toBeTruthy();
-    fireEvent.click(submitButton);
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not add your comment. Please try again.",
+    );
+    expect(textarea.value).toBe("New comment");
+    errorSpy.mockRestore();
+  });
 
-    expect(textarea.value).toBe("");
+  it("disables the input while a comment is being added", async () => {
+    let resolveAdd;
+    const onAddComment = jest.fn(
+      () =>
+        new Promise((resolve) => {
+          resolveAdd = resolve;
+        }),
+    );
+    renderWithI18n(
+      <CommentsSection comments={mockComments} onAddComment={onAddComment} />,
+    );
+
+    const textarea = screen.getByPlaceholderText(/Write a comment/i);
+    fireEvent.change(textarea, { target: { value: "New comment" } });
+    fireEvent.click(getSendButton());
+
+    expect(textarea).toBeDisabled();
+    expect(getSendButton()).toBeDisabled();
+
+    await act(async () => resolveAdd());
+    await waitFor(() => expect(textarea).not.toBeDisabled());
   });
 
   it("shows character count for comment input", () => {
@@ -249,5 +329,186 @@ describe("CommentsSection", () => {
       name: /edit comment/i,
     });
     expect(editButtons).toHaveLength(5);
+  });
+});
+
+describe("CommentsSection edit comment", () => {
+  const comments = [
+    {
+      id: "c1",
+      name: "John Doe",
+      message: "Original text",
+      date: "2024-01-15T10:00:00Z",
+    },
+  ];
+
+  const startEditing = () => {
+    fireEvent.click(screen.getByRole("button", { name: /edit comment/i }));
+    return screen.getByRole("textbox", { name: "Edit comment" });
+  };
+
+  it("opens an inline editor prefilled with the comment text", () => {
+    renderWithI18n(<CommentsSection comments={comments} />);
+
+    const editor = startEditing();
+
+    expect(editor).toHaveValue("Original text");
+    expect(screen.getByRole("button", { name: "Save" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /delete comment/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("saves the trimmed text through onEditComment and closes the editor", async () => {
+    const onEditComment = jest.fn(() => Promise.resolve());
+    renderWithI18n(
+      <CommentsSection comments={comments} onEditComment={onEditComment} />,
+    );
+
+    fireEvent.change(startEditing(), { target: { value: "  Updated text " } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onEditComment).toHaveBeenCalledWith("c1", "Updated text");
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("textbox", { name: "Edit comment" }),
+      ).not.toBeInTheDocument(),
+    );
+  });
+
+  it("does not call the API when the text is unchanged", () => {
+    const onEditComment = jest.fn();
+    renderWithI18n(
+      <CommentsSection comments={comments} onEditComment={onEditComment} />,
+    );
+
+    startEditing();
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(onEditComment).not.toHaveBeenCalled();
+    expect(
+      screen.queryByRole("textbox", { name: "Edit comment" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("disables Save when the edited text is empty", () => {
+    renderWithI18n(<CommentsSection comments={comments} />);
+
+    fireEvent.change(startEditing(), { target: { value: "   " } });
+
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  });
+
+  it("cancel closes the editor without saving", () => {
+    const onEditComment = jest.fn();
+    renderWithI18n(
+      <CommentsSection comments={comments} onEditComment={onEditComment} />,
+    );
+
+    fireEvent.change(startEditing(), { target: { value: "Changed" } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(onEditComment).not.toHaveBeenCalled();
+    expect(screen.getByText("Original text")).toBeInTheDocument();
+  });
+
+  it("keeps the editor open and shows an error when saving fails", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const onEditComment = jest.fn(() => Promise.reject(new Error("fail")));
+    renderWithI18n(
+      <CommentsSection comments={comments} onEditComment={onEditComment} />,
+    );
+
+    fireEvent.change(startEditing(), { target: { value: "Updated text" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not update the comment. Please try again.",
+    );
+    expect(screen.getByRole("textbox", { name: "Edit comment" })).toHaveValue(
+      "Updated text",
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    errorSpy.mockRestore();
+  });
+});
+
+describe("CommentsSection delete comment", () => {
+  const comments = [
+    {
+      id: "c1",
+      name: "John Doe",
+      message: "Delete me",
+      date: "2024-01-15T10:00:00Z",
+    },
+  ];
+
+  const openDeleteDialog = () => {
+    fireEvent.click(screen.getByRole("button", { name: /delete comment/i }));
+    return screen.getByRole("dialog");
+  };
+
+  it("asks for confirmation before deleting", () => {
+    const onDeleteComment = jest.fn();
+    renderWithI18n(
+      <CommentsSection comments={comments} onDeleteComment={onDeleteComment} />,
+    );
+
+    const dialog = openDeleteDialog();
+
+    expect(dialog).toHaveTextContent(
+      "Are you sure you want to delete this comment?",
+    );
+    expect(onDeleteComment).not.toHaveBeenCalled();
+  });
+
+  it("deletes the comment when confirmed", async () => {
+    const onDeleteComment = jest.fn(() => Promise.resolve());
+    renderWithI18n(
+      <CommentsSection comments={comments} onDeleteComment={onDeleteComment} />,
+    );
+
+    openDeleteDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(onDeleteComment).toHaveBeenCalledWith("c1");
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+  });
+
+  it("does not delete when the dialog is cancelled", async () => {
+    const onDeleteComment = jest.fn();
+    renderWithI18n(
+      <CommentsSection comments={comments} onDeleteComment={onDeleteComment} />,
+    );
+
+    openDeleteDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    await waitFor(() =>
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument(),
+    );
+    expect(onDeleteComment).not.toHaveBeenCalled();
+  });
+
+  it("shows an error when deleting fails", async () => {
+    const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
+    const onDeleteComment = jest.fn(() => Promise.reject(new Error("fail")));
+    renderWithI18n(
+      <CommentsSection comments={comments} onDeleteComment={onDeleteComment} />,
+    );
+
+    openDeleteDialog();
+    fireEvent.click(screen.getByRole("button", { name: "Delete" }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Could not delete the comment. Please try again.",
+    );
+    expect(screen.getByText("Delete me")).toBeInTheDocument();
+    errorSpy.mockRestore();
   });
 });

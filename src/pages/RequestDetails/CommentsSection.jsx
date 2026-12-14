@@ -1,5 +1,13 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import {
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  Typography,
+} from "@mui/material";
+import StandardButton from "#components/StandardButton/StandardButton";
 import Comments from "./Comments";
 import SearchCancelIconButton from "../../common/components/SearchCancelIconButton/SearchCancelIconButton";
 
@@ -19,9 +27,20 @@ const CommentsSection = ({
   comments = [],
   isLoading = false,
   hasLoadError = false,
+  onAddComment,
+  onEditComment,
+  onDeleteComment,
 }) => {
   const { t } = useTranslation();
   const [comment, setComment] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [editingId, setEditingId] = useState(null);
+  const [editText, setEditText] = useState("");
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [deleteTargetId, setDeleteTargetId] = useState(null);
+  const [isDeletingComment, setIsDeletingComment] = useState(false);
+  // Translation key of the last failed add/edit/delete, or "" for none.
+  const [actionError, setActionError] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5); // Remove itemsPerPage, use only rowsPerPage
   const [searchText, setSearchText] = useState("");
@@ -132,17 +151,89 @@ const CommentsSection = ({
     );
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    if (comment.trim()) {
-      // submit comment logic
+    const text = comment.trim();
+    if (!text || isSubmitting) return;
+
+    setActionError("");
+    setIsSubmitting(true);
+    try {
+      await onAddComment?.(text);
       setComment("");
+      setCurrentPage(1);
+    } catch (error) {
+      console.error("Failed to add comment:", error);
+      setActionError("COMMENT_ADD_ERROR");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  // TODO: wire to API when available
-  const handleEditComment = (_id) => {};
-  const handleDeleteComment = (_id) => {};
+  const handleEditComment = (id) => {
+    const target = (comments || []).find((c) => c.id === id);
+    setActionError("");
+    setEditingId(id);
+    setEditText(target?.message ?? "");
+  };
+
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setEditText("");
+    setActionError("");
+  };
+
+  const handleSaveEdit = async () => {
+    const text = editText.trim();
+    if (!text || isSavingEdit) return;
+
+    const original = (comments || []).find((c) => c.id === editingId);
+    if (original && original.message === text) {
+      handleCancelEdit();
+      return;
+    }
+
+    setActionError("");
+    setIsSavingEdit(true);
+    try {
+      await onEditComment?.(editingId, text);
+      handleCancelEdit();
+    } catch (error) {
+      console.error("Failed to update comment:", error);
+      setActionError("COMMENT_UPDATE_ERROR");
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const handleDeleteComment = (id) => {
+    setActionError("");
+    setDeleteTargetId(id);
+  };
+
+  const handleCloseDeleteDialog = () => {
+    if (!isDeletingComment) setDeleteTargetId(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (deleteTargetId === null || isDeletingComment) return;
+
+    setActionError("");
+    setIsDeletingComment(true);
+    try {
+      await onDeleteComment?.(deleteTargetId);
+      if (editingId === deleteTargetId) handleCancelEdit();
+      setDeleteTargetId(null);
+    } catch (error) {
+      console.error("Failed to delete comment:", error);
+      setDeleteTargetId(null);
+      setActionError("COMMENT_DELETE_ERROR");
+    } finally {
+      setIsDeletingComment(false);
+    }
+  };
+
+  const isBusy = isSubmitting || isSavingEdit || isDeletingComment;
 
   return (
     <div>
@@ -158,7 +249,8 @@ const CommentsSection = ({
             placeholder={t("writeComment")}
             rows={4}
             maxLength={200}
-            className="w-full flex-1 px-4 py-3 bg-gray-100 outline-none border-2 border-white 
+            disabled={isSubmitting}
+            className="w-full flex-1 px-4 py-3 bg-gray-100 outline-none border-2 border-white
                        text-gray-600 placeholder-gray-400 text-sm rounded 
                        focus:border-black focus:outline-none resize-none"
           />
@@ -168,8 +260,10 @@ const CommentsSection = ({
 
           {/* Send Button */}
           <button
-            className="ml-2 p-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-all"
+            type="button"
+            className="ml-2 p-2 bg-blue-500 text-white rounded-full hover:bg-blue-600 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             onClick={handleSubmit}
+            disabled={isSubmitting || !comment.trim()}
           >
             {/* Send message icon - Paper Plane */}
             <svg
@@ -184,6 +278,11 @@ const CommentsSection = ({
           </button>
         </div>
       </div>
+      {actionError && (
+        <div className="px-3 text-sm text-red-600" role="alert">
+          {t(actionError)}
+        </div>
+      )}
       <div onClick={(e) => e.stopPropagation()}>
         <div className="mt-4 bg-gray-100 p-6 shadow-md w-full rounded-lg">
           {/* Search and sort bar - always visible */}
@@ -236,6 +335,13 @@ const CommentsSection = ({
                     date={date}
                     onEdit={() => handleEditComment(id)}
                     onDelete={() => handleDeleteComment(id)}
+                    isEditing={editingId === id}
+                    editValue={editingId === id ? editText : ""}
+                    onEditChange={setEditText}
+                    onSaveEdit={handleSaveEdit}
+                    onCancelEdit={handleCancelEdit}
+                    isSaving={editingId === id && isSavingEdit}
+                    actionsDisabled={isBusy}
                   />
                 );
               })}
@@ -280,6 +386,32 @@ const CommentsSection = ({
           )}
         </div>
       </div>
+
+      <Dialog
+        open={deleteTargetId !== null}
+        onClose={handleCloseDeleteDialog}
+        fullWidth
+        maxWidth="sm"
+      >
+        <DialogTitle>{t("DELETE_COMMENT")}</DialogTitle>
+        <DialogContent>
+          <Typography>{t("DELETE_COMMENT_CONFIRM")}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <StandardButton
+            text={t("DELETE_ACTION")}
+            onClick={handleConfirmDelete}
+            variant="primary"
+            disabled={isDeletingComment}
+          />
+          <StandardButton
+            text={t("CANCEL")}
+            onClick={handleCloseDeleteDialog}
+            variant="secondary"
+            disabled={isDeletingComment}
+          />
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };
