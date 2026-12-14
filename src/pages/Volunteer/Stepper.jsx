@@ -16,17 +16,20 @@ const Stepper = ({ steps, currentStep }) => {
         const completed = index < currentStep - 1;
         const selected = index <= currentStep - 1;
         const highlighted = index <= currentStep - 1;
+        const isActiveReview = index === 4 && currentStep === 5;
+        let circleColor = "border-gray-300 text-gray-700";
+
+        if (isActiveReview) {
+          circleColor = "bg-blue-600 text-white border-blue-600 font-bold";
+        } else if (selected) {
+          circleColor = "bg-green-600 text-white border-green-600 font-bold";
+        }
 
         return (
           <div key={index} className="flex flex-col items-center z-10 w-full">
             {/* Circle */}
             <div
-              className={`rounded-full border-2 h-12 w-12 flex items-center justify-center transition 
-                ${
-                  selected
-                    ? "bg-green-600 text-white border-green-600 font-bold"
-                    : "border-gray-300 text-gray-700"
-                }`}
+              className={`rounded-full border-2 h-12 w-12 flex items-center justify-center transition ${circleColor}`}
             >
               {completed ? (
                 <span className="text-white font-bold text-xl">&#10003;</span>
