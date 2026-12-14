@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 // import RequestDetailsSidebar from "./RequestDetailsSidebar";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoPersonCircle } from "react-icons/io5";
 import { RiUserStarLine } from "react-icons/ri";
@@ -11,6 +11,9 @@ import {
   getMyRequests,
   deleteRequest,
   getRequestComments,
+  addRequestComment,
+  updateRequestComment,
+  deleteRequestComment,
 } from "../../services/requestServices";
 import HelpRequestForm from "../HelpRequest/HelpRequestForm";
 import CommentsSection from "./CommentsSection";
@@ -28,6 +31,30 @@ import {
   DialogActions,
   Typography,
 } from "@mui/material";
+
+const assertCommentsApiSuccess = (response) => {
+  if (response?.success === false) {
+    throw new Error("The comments request was unsuccessful.");
+  }
+  return response;
+};
+
+const normalizeComments = (response) => {
+  const result = response?.data ?? response?.body ?? response;
+  const commentList = Array.isArray(result)
+    ? result
+    : Array.isArray(result?.comments)
+      ? result.comments
+      : [];
+
+  return commentList.map((item) => ({
+    ...item,
+    id: item.commentId ?? item.id,
+    name: item.requesterName ?? item.name ?? "",
+    message: item.comment ?? item.message ?? "",
+    date: item.createdAt ?? item.date ?? "",
+  }));
+};
 
 const RequestDetails = () => {
   const { t } = useTranslation();
@@ -80,6 +107,64 @@ const RequestDetails = () => {
     }
   }, []);
 
+  const fetchComments = useCallback(async () => {
+    const response = await getRequestComments({
+      requesterId: userDbId,
+      requestId,
+    });
+    return normalizeComments(assertCommentsApiSuccess(response));
+  }, [userDbId, requestId]);
+
+  // After a successful add, edit or delete, reload the list so it matches
+  // the server. A failed reload keeps the current list on screen.
+  const refreshComments = async () => {
+    try {
+      const commentList = await fetchComments();
+      setComments(commentList);
+      setCommentsLoadError(false);
+    } catch (error) {
+      console.error("Failed to refresh request comments:", error);
+    }
+  };
+
+  const assertCommentIdentity = () => {
+    if (!userDbId || !requestId) {
+      throw new Error("Requester or request ID is missing.");
+    }
+  };
+
+  const handleAddComment = async (commentText) => {
+    assertCommentIdentity();
+    assertCommentsApiSuccess(
+      await addRequestComment({
+        requesterId: userDbId,
+        requestId,
+        comment: commentText,
+      }),
+    );
+    await refreshComments();
+  };
+
+  const handleUpdateComment = async (commentId, commentText) => {
+    assertCommentIdentity();
+    assertCommentsApiSuccess(
+      await updateRequestComment({
+        requesterId: userDbId,
+        commentId,
+        comment: commentText,
+      }),
+    );
+    await refreshComments();
+  };
+
+  const handleDeleteComment = async (commentId) => {
+    assertCommentIdentity();
+    assertCommentsApiSuccess(
+      await deleteRequestComment({ requesterId: userDbId, commentId }),
+    );
+    await refreshComments();
+  };
+
   useEffect(() => {
     if (tab !== "Comments") return undefined;
 
@@ -95,30 +180,9 @@ const RequestDetails = () => {
     setCommentsLoadError(false);
     setIsCommentsLoading(true);
 
-    getRequestComments({ requesterId: userDbId, requestId })
-      .then((response) => {
-        if (response?.success === false) {
-          throw new Error("The comments request was unsuccessful.");
-        }
-
-        const result = response?.data ?? response?.body ?? response;
-        const commentList = Array.isArray(result)
-          ? result
-          : Array.isArray(result?.comments)
-            ? result.comments
-            : [];
-
-        if (!cancelled) {
-          setComments(
-            commentList.map((item) => ({
-              ...item,
-              id: item.commentId ?? item.id,
-              name: item.requesterName ?? item.name ?? "",
-              message: item.comment ?? item.message ?? "",
-              date: item.createdAt ?? item.date ?? "",
-            })),
-          );
-        }
+    fetchComments()
+      .then((commentList) => {
+        if (!cancelled) setComments(commentList);
       })
       .catch((error) => {
         console.error("Failed to load request comments:", error);
@@ -134,7 +198,7 @@ const RequestDetails = () => {
     return () => {
       cancelled = true;
     };
-  }, [tab, requestId, userDbId]);
+  }, [tab, requestId, userDbId, fetchComments]);
 
   const getFullName = (...parts) => parts.filter(Boolean).join(" ").trim();
 
@@ -515,6 +579,9 @@ const RequestDetails = () => {
                     comments={comments}
                     isLoading={isCommentsLoading}
                     hasLoadError={commentsLoadError}
+                    onAddComment={handleAddComment}
+                    onEditComment={handleUpdateComment}
+                    onDeleteComment={handleDeleteComment}
                   />
                 ) : tab === "Volunteers" ? (
                   <HelpingVolunteers />
@@ -645,4 +712,3 @@ const RequestDetails = () => {
 };
 
 export default RequestDetails;
-
