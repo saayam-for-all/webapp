@@ -280,8 +280,20 @@ const LoginPage = () => {
                 }
               }}
             />
-            <button onClick={() => setPasswordVisible(!passwordVisible)}>
-              {passwordVisible ? <IoEyeOutline /> : <IoEyeOffOutline />}
+            <button
+              type="button"
+              onClick={() => setPasswordVisible(!passwordVisible)}
+              aria-label={
+                passwordVisible
+                  ? t("auth:login.hide_password")
+                  : t("auth:login.show_password")
+              }
+            >
+              {passwordVisible ? (
+                <IoEyeOutline aria-hidden="true" />
+              ) : (
+                <IoEyeOffOutline aria-hidden="true" />
+              )}
             </button>
           </div>
           {errors.password && (
