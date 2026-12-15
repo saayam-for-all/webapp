@@ -67,7 +67,7 @@ describe("StewardDashboard Component", () => {
     });
 
     expect(screen.getByText("SID-00-000-000-001")).toBeInTheDocument();
-    expect(screen.getByText("Review")).toBeInTheDocument();
+    expect(screen.getByText("mockTranslate(REVIEW)")).toBeInTheDocument();
   });
 
   it("displays volunteer data correctly", async () => {
@@ -98,7 +98,7 @@ describe("StewardDashboard Component", () => {
     });
 
     // Check that both Review links are present
-    const reviewLinks = screen.getAllByText("Review");
+    const reviewLinks = screen.getAllByText("mockTranslate(REVIEW)");
     expect(reviewLinks).toHaveLength(2);
   });
 
