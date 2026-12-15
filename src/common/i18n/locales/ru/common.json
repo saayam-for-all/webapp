@@ -848,5 +848,7 @@
   "Beneficiary ID / Creator ID": "ID получателя / ID создателя",
   "Lead Volunteer ID": "ID ведущего волонтёра",
   "OR_LABEL": "ИЛИ",
-  "SEARCH_BUTTON": "Поиск"
+  "SEARCH_BUTTON": "Поиск",
+  "USER_ID": "ID пользователя",
+  "VOLUNTEERING_REQUEST": "Заявка на волонтёрство"
 }
