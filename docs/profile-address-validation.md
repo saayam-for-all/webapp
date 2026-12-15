@@ -24,7 +24,7 @@ an application-wide quota. Production service configuration is required before
 this change can be deployed for real profile addresses.
 
 The configured service must support browser requests (or use a same-origin proxy),
-structured `street`, `city`, `state`, `countrycodes`, `accept-language`,
+structured `street`, `city`, `state`, `countrycodes`, `postalcode`, `accept-language`,
 `format=jsonv2`, `addressdetails=1`, and `limit=5` parameters, returning the
 Nominatim JSON array including address components. No lookup occurs while typing.
 Successful lookups are cached in memory for five minutes, with at most 20 entries.
@@ -44,8 +44,9 @@ Requests time out after ten seconds and are aborted when leaving the component.
   Other city names are not loosely matched or stripped of the word "City".
   The user's original spelling is retained in the saved profile.
 - The city is not rejected based on the incomplete `country-state-city` dataset.
-- Postal codes and apartment/address line 2 are preserved but are not verified
-  by this street/city check.
+- A supplied postal code is included in the structured search. Response matching
+  checks the street and locality in the selected state and country. Apartment or
+  address line 2 is saved locally and omitted from the search.
 - Geocoder coverage and naming differences can prevent verification of a real
   address. A no-match response means the address could not be verified, rather
   than proving it does not exist. No-match and service-unavailable messages differ.

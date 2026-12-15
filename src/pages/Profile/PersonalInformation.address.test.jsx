@@ -107,14 +107,18 @@ afterEach(() => {
   window.removeEventListener("personal-info-updated", eventListener);
 });
 
-it("uses ISO country/state codes and saves only after verification succeeds", async () => {
-  await mount();
+it("verifies the address and postal code without sending the apartment before saving", async () => {
+  const info = { ...saved, streetAddress2: "Apt 5" };
+  await mount("en", info);
   save();
   await screen.findByRole("button", { name: "Edit" });
   const url = new URL(fetch.mock.calls[0][0]);
+  expect(url.searchParams.get("street")).toBe("123 Main Street");
   expect(url.searchParams.get("state")).toBe("Arizona");
   expect(url.searchParams.get("countrycodes")).toBe("us");
-  expect(JSON.parse(localStorage.getItem("personalInfo"))).toEqual(saved);
+  expect(url.searchParams.get("postalcode")).toBe("85281");
+  expect([...url.searchParams.values()].join(" ")).not.toContain("Apt 5");
+  expect(JSON.parse(localStorage.getItem("personalInfo"))).toEqual(info);
   expect(localStorage.getItem("addressFlag")).toBe("true");
   expect(eventListener).toHaveBeenCalledTimes(1);
   expect(onUnsaved).toHaveBeenLastCalledWith(false);
@@ -240,6 +244,9 @@ it("preserves international city names and alphanumeric postal codes", async () 
   });
   save();
   await screen.findByRole("button", { name: "Edit" });
+  expect(new URL(fetch.mock.calls[0][0]).searchParams.get("postalcode")).toBe(
+    "H2Y 1C6",
+  );
   expect(JSON.parse(localStorage.getItem("personalInfo")).zipCode).toBe(
     "H2Y 1C6",
   );

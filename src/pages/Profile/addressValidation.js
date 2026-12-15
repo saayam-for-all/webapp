@@ -171,6 +171,8 @@ export const verifyAddressWithOpenStreetMap = async (
     Object.entries(params).forEach(([key, value]) =>
       url.searchParams.set(key, value),
     );
+    const postalCode = input.postalCode?.trim();
+    if (postalCode) url.searchParams.set("postalcode", postalCode);
     const cacheKey = `${url.toString()}|${input.stateCode}`;
     if (verifiedAddresses.get(cacheKey) > Date.now())
       return { isValid: true, reason: null };

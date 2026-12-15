@@ -271,6 +271,7 @@ function PersonalInformation({ setHasUnsavedChanges }) {
           state: selectedState.label,
           stateCode: selectedState.value,
           countryCode: personalInfo.country,
+          postalCode: personalInfo.zipCode,
           language: i18n.language,
         },
         { signal: controller.signal },

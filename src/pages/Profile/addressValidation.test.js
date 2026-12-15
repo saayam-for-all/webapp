@@ -72,6 +72,19 @@ it("matches a complete address and sends structured country-restricted search", 
     addressdetails: "1",
   });
   expect(url.searchParams.has("q")).toBe(false);
+  expect(url.searchParams.has("postalcode")).toBe(false);
+});
+it("trims postal codes and verifies again when the postal code changes", async () => {
+  respond([{ address }]);
+  await verify({ postalCode: " 85281 " });
+  await verify({ postalCode: "85281" });
+  await verify({ postalCode: "85282" });
+  expect(fetch).toHaveBeenCalledTimes(2);
+  expect(
+    fetch.mock.calls.map(([url]) =>
+      new URL(url).searchParams.get("postalcode"),
+    ),
+  ).toEqual(["85281", "85282"]);
 });
 it.each([
   { city: "Phoenix" },
