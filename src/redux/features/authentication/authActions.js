@@ -203,22 +203,21 @@ export const checkAuthStatus = () => async (dispatch) => {
       );
     }
 
-    const countryCode = resolveOptionalCountryIso(
-      attributes["custom:Country"] ?? attributes.zoneinfo,
-    );
+    const countryCode = resolveOptionalCountryIso(attributes["custom:Country"]);
 
     let userDbId = null;
     let isEu = null;
     if (attributes.email) {
       try {
         const result = await getUserId(attributes.email, countryCode);
-        const userData = result?.data ?? result;
+        const rawData = result?.data ?? result;
+        const userData = Array.isArray(rawData) ? rawData[0] : rawData;
         userDbId =
           userData?.user_id || userData?.userId || userData?.id || null;
         if (userDbId) {
           localStorage.setItem("userDbId", userDbId);
         }
-        const rawIsEu = result?.data?.is_eu ?? result?.is_eu;
+        const rawIsEu = userData?.is_eu ?? result?.is_eu;
         if (typeof rawIsEu === "boolean") {
           isEu = rawIsEu;
           localStorage.setItem("is_eu", JSON.stringify(isEu));
