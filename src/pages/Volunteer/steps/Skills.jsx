@@ -1,7 +1,16 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
+import PropTypes from "prop-types";
 import { useTranslation } from "react-i18next";
+import SkillSuggestions from "./SkillSuggestions";
 
-const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
+const Skills = ({
+  selectedSkills,
+  setSelectedSkills,
+  categories,
+  enableSkillSuggestions = false,
+  suggestionSession,
+  setSuggestionSession,
+}) => {
   const { t, i18n } = useTranslation(["common", "categories"]);
   const [hoveredCategory, setHoveredCategory] = useState(null);
   const [hoveredSubcategory, setHoveredSubcategory] = useState(null);
@@ -68,6 +77,11 @@ const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
     !node.subCategories || node.subCategories.length === 0;
 
   const isSelected = (catId) => selectedSkills.includes(catId);
+
+  // Keep parent categories marked when any descendant skill is selected.
+  const hasSelectedSkill = (category) =>
+    isSelected(category.catId) ||
+    (category.subCategories || []).some(hasSelectedSkill);
 
   const toggleSkill = (catId) => {
     if (isSelected(catId)) {
@@ -149,6 +163,26 @@ const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
     });
     return Object.values(groups);
   }, [selectedSkills, categories, i18n.language]);
+
+  const sortedSelectedSkills = enableSkillSuggestions
+    ? [...new Set(selectedSkills)]
+        .map((catId) => {
+          const path = resolveSkillPath(catId);
+          const parts = [
+            path.categoryName,
+            path.parentName,
+            path.skillName,
+          ].filter(Boolean);
+
+          return {
+            catId,
+            label: parts
+              .filter((part, index) => index === 0 || part !== parts[index - 1])
+              .join(" > "),
+          };
+        })
+        .sort((a, b) => a.label.localeCompare(b.label, i18n.language || "en"))
+    : [];
 
   const removeCategorySkills = (catIds) => {
     setSelectedSkills(selectedSkills.filter((id) => !catIds.includes(id)));
@@ -237,8 +271,31 @@ const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
         {t("common:SKILLS_SELECTOR_TITLE")}
       </p>
       <p className="text-sm text-gray-500 mb-4">
-        {t("common:SKILLS_SELECTOR_PLACEHOLDER")}
+        {enableSkillSuggestions
+          ? t("common:VOLUNTEER_SKILLS_SELECTOR_HELPER", {
+              defaultValue:
+                "Describe your skills in the box below to see suggestions, or choose them from the Skills Picker. If you don't see a match, select the General category.",
+            })
+          : t("common:SKILLS_SELECTOR_PLACEHOLDER")}
       </p>
+
+      {enableSkillSuggestions && (
+        <SkillSuggestions
+          categories={categories}
+          selectedSkills={selectedSkills}
+          setSelectedSkills={setSelectedSkills}
+          session={suggestionSession}
+          setSession={setSuggestionSession}
+        />
+      )}
+
+      {enableSkillSuggestions && (
+        <h3 className="font-semibold text-lg mb-2">
+          {t("common:VOLUNTEER_SKILLS_PICKER_TITLE", {
+            defaultValue: "Skills Picker",
+          })}
+        </h3>
+      )}
 
       {/* Desktop: Multi-column selector panel */}
       <div className="hidden md:block">
@@ -265,7 +322,7 @@ const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
           >
             {sortedCategories.map((category, index) => {
               const leaf = isLeaf(category);
-              const selected = leaf && isSelected(category.catId);
+              const selected = hasSelectedSkill(category);
               const isFocused = activeColumn === 0 && focusedCatIndex === index;
               return (
                 <div
@@ -452,7 +509,7 @@ const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
           <div className="overflow-y-auto" style={{ maxHeight: "280px" }}>
             {sortedCategories.map((category) => {
               const leaf = isLeaf(category);
-              const selected = leaf && isSelected(category.catId);
+              const selected = hasSelectedSkill(category);
               return (
                 <div
                   key={category.catId}
@@ -590,6 +647,35 @@ const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
           <p className="text-sm text-gray-400 italic">
             {t("common:NO_SKILLS_SELECTED")}
           </p>
+        ) : enableSkillSuggestions ? (
+          <div
+            data-testid="selected-skills-container"
+            className="border border-blue-200 rounded-lg bg-blue-50 p-3 flex flex-wrap items-start gap-2"
+          >
+            {sortedSelectedSkills.map(({ catId, label }) => (
+              <div
+                key={catId}
+                className="inline-flex items-center gap-2 min-w-0 max-w-full bg-white border border-blue-200 rounded-md px-3 py-2"
+              >
+                <span className="text-sm text-blue-900 min-w-0 break-words">
+                  {label}
+                </span>
+                <button
+                  type="button"
+                  title={t("common:REMOVE_SKILL")}
+                  aria-label={`${t("common:REMOVE_SKILL")}: ${label}`}
+                  className="text-gray-500 hover:text-red-600 font-bold shrink-0"
+                  onClick={() =>
+                    setSelectedSkills(
+                      selectedSkills.filter((id) => id !== catId),
+                    )
+                  }
+                >
+                  &times;
+                </button>
+              </div>
+            ))}
+          </div>
         ) : (
           <div className="flex flex-col gap-3">
             {groupedSelectedSkills.map((group) => (
@@ -639,6 +725,17 @@ const Skills = ({ selectedSkills, setSelectedSkills, categories }) => {
       </div>
     </div>
   );
+};
+
+Skills.propTypes = {
+  selectedSkills: PropTypes.arrayOf(
+    PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
+  ).isRequired,
+  setSelectedSkills: PropTypes.func.isRequired,
+  categories: PropTypes.arrayOf(PropTypes.object).isRequired,
+  enableSkillSuggestions: PropTypes.bool,
+  suggestionSession: PropTypes.object,
+  setSuggestionSession: PropTypes.func,
 };
 
 export default Skills;

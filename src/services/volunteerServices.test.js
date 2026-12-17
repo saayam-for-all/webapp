@@ -14,6 +14,8 @@ import {
   getUserId,
   updateUserSkills,
   saveVolunteerStep1,
+  getNotificationSettings,
+  updateNotificationSettings,
 } from "./volunteerServices";
 
 jest.mock("./api");
@@ -307,21 +309,95 @@ describe("updateUserSkills", () => {
   });
 });
 
+describe("notification settings", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it.each([null, "email"])(
+    "loads the email preference %p",
+    async (preference) => {
+      api.post.mockResolvedValue({
+        data: {
+          success: true,
+          data: {
+            preferences: [
+              { channelId: 2, preference: "text" },
+              { channelId: 1, preference },
+            ],
+          },
+        },
+      });
+
+      await expect(getNotificationSettings("SID-123")).resolves.toBe(
+        preference,
+      );
+      expect(api.post).toHaveBeenCalledWith(
+        "v1/volunteer/notifications/preferences",
+        { userId: "SID-123" },
+      );
+    },
+  );
+
+  it.each([null, "email"])(
+    "saves only the email preference %p",
+    async (preference) => {
+      api.post.mockResolvedValue({ data: { success: true } });
+
+      await updateNotificationSettings("SID-123", preference);
+
+      expect(api.post).toHaveBeenCalledWith(
+        "v1/volunteer/notifications/preferences/update",
+        { userId: "SID-123", preferences: [{ channelId: 1, preference }] },
+      );
+    },
+  );
+});
+
 describe("getUserId", () => {
   afterEach(() => {
     jest.resetAllMocks();
   });
 
-  it("should call api.post with correct endpoint and email in body", async () => {
-    const mockResponse = { data: { data: { id: "123" } } };
+  it("should call api.post with GetUserByEmailCountry endpoint, email, and countryCode", async () => {
+    const mockResponse = { data: { data: { user_id: "123", is_eu: true } } };
     api.post.mockResolvedValue(mockResponse);
 
-    const result = await getUserId("test@example.com");
+    const result = await getUserId("testeu-user@testeu1234.com", "CH");
 
-    expect(api.post).toHaveBeenCalledWith("v1/volunteer/getUserIdByEmail", {
-      email: "test@example.com",
-    });
+    expect(api.post).toHaveBeenCalledWith(
+      "v1/volunteer/GetUserByEmailCountry",
+      {
+        email: "testeu-user@testeu1234.com",
+        countryCode: "CH",
+      },
+    );
     expect(result).toEqual(mockResponse.data);
+  });
+
+  it("should default countryCode to empty string when omitted or falsy", async () => {
+    const mockResponse = { data: { data: { id: "123", is_eu: false } } };
+    api.post.mockResolvedValue(mockResponse);
+
+    const result = await getUserId("test11-user@yahoo.com");
+
+    expect(api.post).toHaveBeenCalledWith(
+      "v1/volunteer/GetUserByEmailCountry",
+      {
+        email: "test11-user@yahoo.com",
+        countryCode: "",
+      },
+    );
+    expect(result).toEqual(mockResponse.data);
+
+    await getUserId("test11-user@yahoo.com", null);
+    expect(api.post).toHaveBeenLastCalledWith(
+      "v1/volunteer/GetUserByEmailCountry",
+      {
+        email: "test11-user@yahoo.com",
+        countryCode: "",
+      },
+    );
   });
 
   it("should throw error with server message when API returns error response", async () => {
@@ -329,7 +405,7 @@ describe("getUserId", () => {
       response: { data: { message: "User not found" } },
     });
 
-    await expect(getUserId("bad@example.com")).rejects.toThrow(
+    await expect(getUserId("bad@example.com", "US")).rejects.toThrow(
       "User not found",
     );
   });

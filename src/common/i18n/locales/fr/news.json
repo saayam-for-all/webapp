@@ -7,36 +7,44 @@
   "JOIN_BODY": "Échangez avec notre communauté et entrez en contact avec différentes organisations à but non lucratif !",
   "JOIN_BUTTON": "Rejoignez notre communauté",
 
-  "STORY_1_TITLE": "Notre PDG avec Raja Krishnamoorthi (D-IL) et Rao Charagondla lors du 25e anniversaire d’Aria University",
-  "STORY_1_DESC": "Un moment mémorable avec Raja Krishnamoorthi, représentant démocrate des États-Unis pour le 8e district de l’Illinois, et Rao Charagondla lors de l’événement célébrant le 25e anniversaire de Silicon Andhra (Aria) University.",
+  "EUROPE_ROADTRIP_TITLE": "De Francfort à Barcelone : Le voyage de notre <ceo>CEO</ceo> à travers l’Europe",
+  "EUROPE_ROADTRIP_DESC": "Lors d’un voyage en Europe passant par Francfort, un village voisin avec un château, Vienne et Barcelone, notre <ceo>CEO</ceo> a rencontré Uwe Eberlein, un ingénieur jordanien et des familles d’Irak, du Royaume-Uni et de Slovénie, illustrant la force des liens humains entre les cultures.",
 
-  "STORY_2_TITLE": "Nous avons remporté une Walmart Spark Good Grant !",
-  "STORY_2_DESC": "Nous avons remporté une Walmart Spark Good grant ! 🎉 Merci au Walmart Store #2486 sur Stevens Creek Blvd à San Jose pour son soutien à notre infrastructure numérique. Ce financement nous aidera à développer notre infrastructure cloud AWS et notre hébergement web afin de servir efficacement la communauté. 💻✨ #TechForGood",
+  "ARIA_UNIVERSITY_TITLE": "Notre <ceo>PDG</ceo> avec <raja>Raja Krishnamoorthi</raja> (démocrate de l’Illinois) et <rao>Rao Charagondla</rao> lors du 25e anniversaire d’Université Aria",
+  "ARIA_UNIVERSITY_DESC": "Un moment mémorable avec <raja>Raja Krishnamoorthi</raja>, représentant démocrate des États-Unis pour le 8e district de l’Illinois, et <rao>Rao Charagondla</rao> lors de l’événement célébrant le 25e anniversaire de <university>Université Silicon Andhra (Aria)</university>.",
 
-  "STORY_3_TITLE": "Avec Jensen Huang, PDG de NVIDIA",
-  "STORY_3_DESC": "Notre PDG avec Jensen Huang, PDG de NVIDIA, lors de la conférence IIT Bay Area.",
+  "WALMART_TITLE": "Nous avons remporté une <grant>Walmart Spark Good Grant</grant> !",
+  "WALMART_DESC": "Nous avons remporté une <grant>Walmart Spark Good grant</grant> ! 🎉 Merci au <store>Walmart Store #2486</store> sur Stevens Creek Blvd à San Jose pour son soutien à notre infrastructure numérique. Ce financement nous aidera à développer notre infrastructure cloud AWS et notre hébergement web afin de servir efficacement la communauté. 💻✨ #TechForGood",
 
-  "STORY_4_TITLE": "Avec Vishal Sikka, fondateur et PDG de Hang Ten Systems",
-  "STORY_4_DESC": "Un échange enrichissant avec Vishal Sikka sur le leadership, l’innovation axée sur un objectif et la création d’organisations ayant un impact durable.",
+  "JENSEN_HUANG_TITLE": "Avec <jensen>Jensen Huang</jensen>, PDG de <nvidia>NVIDIA</nvidia>",
+  "JENSEN_HUANG_DESC": "Notre <ceo>PDG</ceo> avec <jensen>Jensen Huang</jensen>, PDG de <nvidia>NVIDIA</nvidia>, lors de la conférence IIT Bay Area.",
 
-  "STORY_5_TITLE": "Notre PDG avec Ramesh Maturu et Ramana Yerneni",
-  "STORY_5_DESC": "Un moment mémorable à Carmel-by-the-Sea, en Californie, marqué par des conversations et des liens significatifs avec Ramesh Maturu et Ramana Yerneni le long de la côte Pacifique.",
+  "VISHAL_SIKKA_TITLE": "Avec <vishal>Vishal Sikka</vishal>, fondateur et PDG de <company>Hang Ten Systems</company>",
+  "VISHAL_SIKKA_DESC": "Un échange enrichissant avec <vishal>Vishal Sikka</vishal> sur le leadership, l’innovation axée sur un objectif et la création d’organisations ayant un impact durable.",
 
-  "STORY_6_TITLE": "En marche avec la communauté : une marche de 17 miles à San Ramon",
-  "STORY_6_DESC": "Notre PDG et Sateesh Mucharla ont participé à une marche de 17 miles à travers San Ramon, en Californie, afin de promouvoir la santé, l’unité et le service communautaire.",
+  "RAMESH_RAMANA_TITLE": "Notre <ceo>PDG</ceo> avec <ramesh>Ramesh Maturu</ramesh> et <ramana>Ramana Yerneni</ramana>",
+  "RAMESH_RAMANA_DESC": "Un moment mémorable à Carmel-by-the-Sea, en Californie, marqué par des conversations et des liens significatifs avec <ramesh>Ramesh Maturu</ramesh> et <ramana>Ramana Yerneni</ramana> le long de la côte Pacifique.",
 
-  "STORY_7_TITLE": "Avec le Dr Srikar Reddy Koppula, consul indien à San Francisco, Californie",
-  "STORY_7_DESC": "Notre PDG avec l’équipe consulaire indienne lors d’un événement communautaire.",
+  "SAN_RAMON_WALK_TITLE": "En marche avec la communauté : une marche de 17 miles à San Ramon",
+  "SAN_RAMON_WALK_DESC": "Notre <ceo>PDG</ceo> et <sateesh>Sateesh Mucharla</sateesh> ont participé à une marche de 17 miles à travers San Ramon, en Californie, afin de promouvoir la santé, l’unité et le service communautaire.",
 
-  "STORY_8_TITLE": "Notre PDG avec Amit Zavery, président, CPO et COO de ServiceNow ; membre du conseil d’administration de Broadridge (NYSE:BR)",
-  "STORY_8_DESC": "Un échange lors de la conférence IIT Bay Area autour du leadership, de l’innovation et de l’impact communautaire.",
+  "INDIAN_CONSULAR_TITLE": "Avec le <srikar>Dr Srikar Reddy Koppula</srikar>, <consular>consul indien</consular> à San Francisco, Californie",
+  "INDIAN_CONSULAR_DESC": "Notre <ceo>PDG</ceo> avec l’<consular>équipe consulaire indienne</consular> lors d’un événement communautaire.",
 
-  "STORY_9_TITLE": "Notre PDG avec Madhusudhan Sai, humanitaire mondial et leader spirituel, et Anand Kuchibhotla, président d’Aria University",
-  "STORY_9_DESC": "Une rencontre significative mettant en avant les valeurs de service, de compassion et les initiatives guidées par un objectif.",
+  "AMIT_ZAVERY_TITLE": "Notre <ceo>PDG</ceo> avec <amit>Amit Zavery</amit>, président, CPO et COO de <servicenow>ServiceNow</servicenow> ; membre du conseil d’administration de <broadridge>Broadridge</broadridge> (NYSE:BR)",
+  "AMIT_ZAVERY_DESC": "Un échange lors de la conférence IIT Bay Area autour du leadership, de l’innovation et de l’impact communautaire.",
 
-  "STORY_10_TITLE": "Avec Murali Krishnamurthy, PDG de Sankara Eye Foundation",
-  "STORY_10_DESC": "Rao Bhethanabotla en conversation avec Murali Krishnamurthy, PDG de Sankara Eye Foundation, sur le renforcement de la collaboration afin d’améliorer l’accès aux soins de santé et l’impact communautaire.",
+  "MADHUSUDHAN_SAI_TITLE": "Notre <ceo>PDG</ceo> avec <madhusudhan>Madhusudhan Sai</madhusudhan>, humanitaire mondial et leader spirituel, et <anand>Anand Kuchibhotla</anand>, président d’<university>Aria University</university>",
+  "MADHUSUDHAN_SAI_DESC": "Une rencontre significative mettant en avant les valeurs de service, de compassion et les initiatives guidées par un objectif.",
 
-  "STORY_11_TITLE": "Notre PDG avec le représentant américain Jimmy Panetta et Domingo Candelas, membre du conseil municipal de San José",
-  "STORY_11_DESC": "Une discussion productive avec le représentant américain Jimmy Panetta et Domingo Candelas, membre du conseil municipal de San José, sur l’impact social, les soins de santé et les efforts collaboratifs visant à renforcer les communautés locales."
+  "MURALI_KRISHNAMURTHY_TITLE": "Avec <murali>Murali Krishnamurthy</murali>, PDG de <foundation>Sankara Eye Foundation</foundation>",
+  "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla en conversation avec <murali>Murali Krishnamurthy</murali>, PDG de <foundation>Sankara Eye Foundation</foundation>, sur le renforcement de la collaboration afin d’améliorer l’accès aux soins de santé et l’impact communautaire.",
+
+  "JIMMY_PANETTA_TITLE": "Notre <ceo>PDG</ceo> avec le représentant américain <jimmy>Jimmy Panetta</jimmy> et <domingo>Domingo Candelas</domingo>, membre du conseil municipal de <city>San José</city>",
+  "JIMMY_PANETTA_DESC": "Une discussion productive avec le représentant américain <jimmy>Jimmy Panetta</jimmy> et <domingo>Domingo Candelas</domingo>, membre du conseil municipal de <city>San José</city>, sur l’impact social, les soins de santé et les efforts collaboratifs visant à renforcer les communautés locales.",
+
+  "PAGINATION_LABEL": "Pagination des actualités",
+  "PAGINATION_PREVIOUS": "Précédent",
+  "PAGINATION_NEXT": "Suivant",
+  "PAGINATION_PAGE": "Page {{page}}"
 }

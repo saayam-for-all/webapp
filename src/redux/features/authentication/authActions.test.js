@@ -1,9 +1,11 @@
-import { checkAuthStatus, logout } from "./authActions";
+import { checkAuthStatus, forgotPassword, logout } from "./authActions";
 import {
   loginRequest,
   loginSuccess,
   loginFailure,
   logoutSuccess,
+  resetPasswordRequest,
+  resetPasswordFailure,
 } from "./authSlice";
 
 // Mock all external dependencies
@@ -12,6 +14,7 @@ jest.mock("aws-amplify/auth", () => ({
   fetchUserAttributes: jest.fn(),
   fetchAuthSession: jest.fn(),
   signOut: jest.fn(),
+  resetPassword: jest.fn(),
 }));
 
 jest.mock("../../../services/requestServices", () => ({
@@ -223,6 +226,102 @@ describe("authActions", () => {
       );
     });
 
+    it("passes email and countryCode from custom:Country to getUserId and stores userDbId and is_eu", async () => {
+      const { fetchUserAttributes } = require("aws-amplify/auth");
+      const { getUserId } = require("../../../services/volunteerServices");
+
+      fetchUserAttributes.mockResolvedValue({
+        ...mockUserAttributes,
+        email: "testeu-user@testeu1234.com",
+        "custom:Country": "CH",
+      });
+
+      getUserId.mockResolvedValue({
+        data: {
+          user_id: "SID-EU-000-001",
+          is_eu: true,
+        },
+      });
+
+      await checkAuthStatus()(dispatch);
+
+      expect(getUserId).toHaveBeenCalledWith(
+        "testeu-user@testeu1234.com",
+        "CH",
+      );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        "userDbId",
+        "SID-EU-000-001",
+      );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith("is_eu", "true");
+      expect(dispatch).toHaveBeenCalledWith(
+        loginSuccess({
+          user: expect.objectContaining({
+            userDbId: "SID-EU-000-001",
+            is_eu: true,
+          }),
+        }),
+      );
+    });
+
+    it("passes empty countryCode for social media logins without country info and stores is_eu false", async () => {
+      const { fetchUserAttributes } = require("aws-amplify/auth");
+      const { getUserId } = require("../../../services/volunteerServices");
+
+      fetchUserAttributes.mockResolvedValue({
+        email: "test11-user@yahoo.com",
+        given_name: "Social",
+        family_name: "User",
+      });
+
+      getUserId.mockResolvedValue({
+        user_id: "SID-US-000-009",
+        is_eu: false,
+      });
+
+      await checkAuthStatus()(dispatch);
+
+      expect(getUserId).toHaveBeenCalledWith("test11-user@yahoo.com", "");
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        "userDbId",
+        "SID-US-000-009",
+      );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith("is_eu", "false");
+      expect(dispatch).toHaveBeenCalledWith(
+        loginSuccess({
+          user: expect.objectContaining({
+            userDbId: "SID-US-000-009",
+            is_eu: false,
+          }),
+        }),
+      );
+    });
+
+    it("falls back to zoneinfo when custom:Country is absent", async () => {
+      const { fetchUserAttributes } = require("aws-amplify/auth");
+      const { getUserId } = require("../../../services/volunteerServices");
+
+      fetchUserAttributes.mockResolvedValue({
+        email: "switzerland@example.com",
+        zoneinfo: "Switzerland",
+      });
+
+      getUserId.mockResolvedValue({
+        data: {
+          userId: "SID-EU-000-002",
+          is_eu: true,
+        },
+      });
+
+      await checkAuthStatus()(dispatch);
+
+      expect(getUserId).toHaveBeenCalledWith("switzerland@example.com", "CH");
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        "userDbId",
+        "SID-EU-000-002",
+      );
+    });
+
     it("stores userDbId in localStorage when getUserId returns user_id", async () => {
       const { getUserId } = require("../../../services/volunteerServices");
 
@@ -234,9 +333,14 @@ describe("authActions", () => {
 
       await checkAuthStatus()(dispatch);
 
+      expect(getUserId).toHaveBeenCalledWith("test@example.com", "US");
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         "userDbId",
         "SID-00-000-002-622",
+      );
+      expect(localStorageMock.setItem).not.toHaveBeenCalledWith(
+        "is_eu",
+        expect.anything(),
       );
     });
 
@@ -333,10 +437,11 @@ describe("authActions", () => {
       window.sessionStorage.clear();
     });
 
-    it("removes userDbId from localStorage on logout", async () => {
+    it("removes userDbId and is_eu from localStorage on logout", async () => {
       await logout()(dispatch);
 
       expect(localStorageMock.removeItem).toHaveBeenCalledWith("userDbId");
+      expect(localStorageMock.removeItem).toHaveBeenCalledWith("is_eu");
     });
 
     it("dispatches logoutSuccess after successful logout", async () => {
@@ -380,6 +485,56 @@ describe("authActions", () => {
       await logout()(dispatch);
 
       expect(dispatch).toHaveBeenCalledWith(loginFailure("Logout failed"));
+    });
+  });
+
+  describe("forgotPassword", () => {
+    it("dispatches resetPasswordRequest and returns rateLimited false on success", async () => {
+      const { resetPassword } = require("aws-amplify/auth");
+      resetPassword.mockResolvedValue({});
+
+      const result = await forgotPassword("user@example.com")(dispatch);
+
+      expect(dispatch).toHaveBeenCalledWith(resetPasswordRequest());
+      expect(resetPassword).toHaveBeenCalledWith({
+        username: "user@example.com",
+      });
+      expect(result).toEqual({ rateLimited: false });
+    });
+
+    it("returns rateLimited false without dispatching resetPasswordFailure for non-rate-limit errors", async () => {
+      const { resetPassword } = require("aws-amplify/auth");
+      const err = new Error("User does not exist");
+      err.name = "UserNotFoundException";
+      resetPassword.mockRejectedValue(err);
+
+      const result = await forgotPassword("unknown@example.com")(dispatch);
+
+      expect(dispatch).toHaveBeenCalledWith(resetPasswordRequest());
+      expect(dispatch).not.toHaveBeenCalledWith(
+        resetPasswordFailure(expect.anything()),
+      );
+      expect(result).toEqual({ rateLimited: false });
+    });
+
+    it("returns rateLimited true for LimitExceededException and TooManyRequestsException", async () => {
+      const { resetPassword } = require("aws-amplify/auth");
+
+      const limitErr = new Error("Attempt limit exceeded");
+      limitErr.name = "LimitExceededException";
+      resetPassword.mockRejectedValueOnce(limitErr);
+
+      expect(await forgotPassword("user@example.com")(dispatch)).toEqual({
+        rateLimited: true,
+      });
+
+      const tooManyErr = new Error("Too many requests");
+      tooManyErr.code = "TooManyRequestsException";
+      resetPassword.mockRejectedValueOnce(tooManyErr);
+
+      expect(await forgotPassword("user@example.com")(dispatch)).toEqual({
+        rateLimited: true,
+      });
     });
   });
 });

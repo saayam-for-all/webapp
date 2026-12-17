@@ -2,11 +2,12 @@ import "@testing-library/jest-dom";
 import { act, fireEvent, waitFor } from "@testing-library/react";
 import { renderWithProviders, MOCK_STATE_LOGGED_IN } from "#utils/test-utils";
 
+let mockSearchParams = new URLSearchParams();
+
 jest.mock("react-router-dom", () => {
-  const searchParams = new URLSearchParams();
   return {
     useLocation: () => ({ state: null, pathname: "/dashboard" }),
-    useSearchParams: () => [searchParams, jest.fn()],
+    useSearchParams: () => [mockSearchParams, jest.fn()],
     Link: ({ children, to }) => <a href={to}>{children}</a>,
   };
 });
@@ -242,6 +243,7 @@ const localizedFilterRows = [
 describe("Dashboard", () => {
   beforeEach(() => {
     localStorage.clear();
+    mockSearchParams = new URLSearchParams();
     mockI18n.language = "en";
     mockI18n.changeLanguage.mockClear();
     lastAdminDashboardProps = null;
@@ -286,6 +288,65 @@ describe("Dashboard", () => {
 
     expect(getByText("All Categories")).toBeInTheDocument();
     expect(queryByText("All Category")).not.toBeInTheDocument();
+  });
+
+  it("shows Clear All and resets the selected filters when clicked", async () => {
+    const { getMyRequests } = require("../../services/requestServices");
+    seedDashboardFilterStorage();
+    getMyRequests.mockResolvedValueOnce({
+      data: {
+        content: localizedFilterRows,
+        totalPages: 1,
+        totalElements: localizedFilterRows.length,
+      },
+    });
+
+    const { getByRole, getAllByRole } = renderWithProviders(<Dashboard />, {
+      preloadedState: beneficiaryAuthState,
+    });
+
+    await waitFor(() => {
+      expect(lastBeneficiaryDashboardProps?.filteredData).toHaveLength(2);
+    });
+
+    // Select a Calamity option, so the filter badge appears on the button
+    fireEvent.click(getByRole("button", { name: "Calamity" }));
+    fireEvent.click(getAllByRole("checkbox")[0]);
+    expect(getByRole("button", { name: /^Calamity \d+$/ })).toBeInTheDocument();
+
+    // Clear All resets it, so the badge is gone
+    fireEvent.click(getByRole("button", { name: /Clear All/ }));
+    expect(getByRole("button", { name: "Calamity" })).toBeInTheDocument();
+  });
+
+  it("clears the dashboard search and returns the table to page 1", async () => {
+    const { findByPlaceholderText, getByRole, getByText, queryByRole } =
+      renderWithProviders(<Dashboard />, {
+        preloadedState: adminAuthState,
+      });
+
+    fireEvent.click(getByText("Click All Requests"));
+    const searchInput = await findByPlaceholderText("Search...");
+
+    expect(queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+
+    fireEvent.change(searchInput, { target: { value: "REQ-123" } });
+
+    expect(searchInput).toHaveValue("REQ-123");
+    expect(getByRole("button", { name: "Clear" })).toBeInTheDocument();
+
+    fireEvent.click(getByText("Change Page"));
+    await waitFor(() => {
+      expect(lastAdminDashboardProps?.currentPage).toBe(2);
+    });
+
+    fireEvent.click(getByRole("button", { name: "Clear" }));
+
+    expect(searchInput).toHaveValue("");
+    expect(queryByRole("button", { name: "Clear" })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(lastAdminDashboardProps?.currentPage).toBe(1);
+    });
   });
 
   it("localizes shared dashboard filter labels in Hindi without changing filter values", async () => {
@@ -421,6 +482,77 @@ describe("Dashboard", () => {
 
     fireEvent.click(getByRole("button", { name: "वर्ग" }));
     expect(getByText("सभी वर्ग")).toBeInTheDocument();
+  });
+
+  // Issue #2025: Responsive dashboard header and selector.
+  it("applies responsive width constraints to the dashboard selector", () => {
+    localStorage.setItem("environment", JSON.stringify("dev"));
+
+    const { getByRole } = renderWithProviders(<Dashboard />, {
+      preloadedState: superAdminAuthState,
+    });
+
+    const selector = getByRole("combobox");
+
+    expect(selector).toHaveClass(
+      "w-full",
+      "min-w-0",
+      "max-w-full",
+      "md:w-auto",
+    );
+
+    expect(selector.parentElement).toHaveClass("w-full", "min-w-0");
+
+    const selectorContainer = selector.parentElement.parentElement;
+    expect(selectorContainer).toHaveClass("w-full", "min-w-0");
+
+    const header = selectorContainer.parentElement;
+
+    expect(header).toHaveClass(
+      "flex-col",
+      "items-stretch",
+      "md:flex-row",
+      "md:flex-wrap",
+    );
+
+    expect(header.firstElementChild).toHaveClass("flex-wrap", "min-w-0");
+  });
+
+  it("preserves emergency contacts and dashboard switching in the responsive header", () => {
+    localStorage.setItem("environment", JSON.stringify("dev"));
+
+    const { getByRole, getByTestId, container } = renderWithProviders(
+      <Dashboard />,
+      {
+        preloadedState: superAdminAuthState,
+      },
+    );
+
+    const selector = getByRole("combobox");
+
+    fireEvent.change(selector, {
+      target: { value: "beneficiary" },
+    });
+
+    expect(selector).toHaveValue("beneficiary");
+    expect(selector.selectedOptions[0]).toHaveTextContent(
+      "Beneficiary Dashboard",
+    );
+    expect(getByTestId("beneficiary-dashboard")).toBeInTheDocument();
+
+    expect(
+      container.querySelector('a[href="/emergency-contact"]'),
+    ).toBeInTheDocument();
+
+    fireEvent.change(selector, {
+      target: { value: "volunteer" },
+    });
+
+    expect(selector).toHaveValue("volunteer");
+    expect(getByTestId("volunteer-dashboard")).toBeInTheDocument();
+    expect(
+      container.querySelector('a[href="/emergency-contact"]'),
+    ).not.toBeInTheDocument();
   });
 
   it("translates the dashboard title and every selector label without changing option values", () => {
@@ -590,6 +722,57 @@ describe("Dashboard", () => {
       request,
     );
   });
+
+  it.each([
+    ["beneficiary", "beneficiary-dashboard"],
+    ["volunteer", "volunteer-dashboard"],
+    ["steward", "steward-dashboard"],
+    ["admin", "admin-dashboard"],
+    ["superAdmin", "super-admin-dashboard"],
+  ])("honors the return view %s over the saved preference", (view, testId) => {
+    localStorage.setItem(
+      "userPreferences",
+      JSON.stringify({
+        defaultDashboard: view === "beneficiary" ? "steward" : "beneficiary",
+      }),
+    );
+    mockSearchParams.set("view", view);
+    const { getByTestId } = renderWithProviders(<Dashboard />, {
+      preloadedState: {
+        auth: {
+          user: { userId: "u1", groups: ["SuperAdmins", "Volunteers"] },
+        },
+      },
+    });
+    expect(getByTestId(testId)).toBeInTheDocument();
+  });
+
+  it("rejects a return view the user cannot access", () => {
+    localStorage.setItem(
+      "userPreferences",
+      JSON.stringify({ defaultDashboard: "beneficiary" }),
+    );
+    mockSearchParams.set("view", "superAdmin");
+    const { getByTestId } = renderWithProviders(<Dashboard />, {
+      preloadedState: stewardAuthState,
+    });
+    expect(getByTestId("beneficiary-dashboard")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["beneficiary", beneficiaryAuthState, () => lastBeneficiaryDashboardProps],
+    ["volunteer", volunteerAuthState, () => lastVolunteerDashboardProps],
+  ])(
+    "includes the %s source in request links",
+    (sourceDashboard, authState, getProps) => {
+      renderWithProviders(<Dashboard />, { preloadedState: authState });
+      const request = { requestId: "REQ-001", subject: "Need help" };
+      expect(getProps().getLinkState(request, "requestId")).toMatchObject({
+        ...request,
+        sourceDashboard,
+      });
+    },
+  );
 
   it("applies userPreferences.defaultDashboard when accessible to the user", () => {
     localStorage.setItem(
@@ -843,7 +1026,10 @@ describe("Dashboard", () => {
     expect(getLinkPath(otherRequest, "leadVolunteerDisplayId")).toBeNull();
     expect(getLinkPath(selfRequest, "category")).toBeNull();
 
-    expect(getLinkState(selfRequest, "requestId")).toBe(selfRequest);
+    expect(getLinkState(selfRequest, "requestId")).toEqual({
+      ...selfRequest,
+      sourceDashboard: "admin",
+    });
     expect(getLinkState(selfRequest, "beneficiaryCreatorDisplayId")).toEqual({
       tab: "profile",
     });
@@ -904,7 +1090,10 @@ describe("Dashboard", () => {
     expect(getLinkState(selfRequest, "leadVolunteerDisplayId")).toEqual({
       tab: "profile",
     });
-    expect(getLinkState(selfRequest, "requestId")).toBe(selfRequest);
+    expect(getLinkState(selfRequest, "requestId")).toEqual({
+      ...selfRequest,
+      sourceDashboard: "superAdmin",
+    });
 
     getAllPaginatedRequests.mockResolvedValue({
       data: { content: [], totalPages: 1, totalElements: 0 },

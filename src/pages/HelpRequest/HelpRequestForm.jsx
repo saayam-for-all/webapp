@@ -1946,45 +1946,43 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
 
                       {/* FILE ICON + COUNT COMBINED (Right-Aligned Box with Tooltip) */}
                       <div className="relative group">
-                        {/* Unified Outline Box */}
-                        <div
-                          className={`flex items-center gap-2 border border-gray-300 rounded-lg bg-white shadow-sm px-1 py-1 cursor-pointer select-none`}
-                          onClick={() => {
-                            if (
+                        <div className="flex items-center gap-2 border border-gray-300 rounded-lg bg-white shadow-sm px-2 py-1 select-none">
+                          {/* Paperclip Icon */}
+                          <button
+                            type="button"
+                            aria-label={t("ATTACH_FILES", {
+                              defaultValue: "Attach Files",
+                            })}
+                            title={t("ATTACH_FILES", {
+                              defaultValue: "Attach Files",
+                            })}
+                            disabled={
                               attachedFiles.length + uploadedFilesInfo.length >=
                               MAX_FILES
-                            )
-                              return;
-                            document.getElementById("fileInput").click();
-                          }}
-                        >
-                          {/* Paperclip Icon */}
-                          <div
+                            }
+                            onClick={() => fileInputRef.current?.click()}
                             className={`
                               flex items-center justify-center
-                              w-9 h-9 rounded-full
+                              w-10 h-10 rounded-full
                               text-white
                               ${
                                 attachedFiles.length +
                                   uploadedFilesInfo.length >=
                                 MAX_FILES
                                   ? "bg-blue-300 cursor-not-allowed opacity-60"
-                                  : "bg-blue-500 hover:bg-blue-600"
+                                  : "bg-blue-600 hover:bg-blue-700 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-700"
                               }
                           `}
                           >
-                            <FiPaperclip size={18} />
-                          </div>
+                            <FiPaperclip size={18} aria-hidden="true" />
+                          </button>
 
-                          {/* File count text (no inner borders now) */}
                           {(attachedFiles.length > 0 ||
                             uploadedFilesInfo.length > 0) && (
-                            <span
+                            <button
+                              type="button"
                               className="text-sm text-gray-700 hover:bg-gray-200 rounded px-1 py-1"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setShowFilesDialog(true);
-                              }}
+                              onClick={() => setShowFilesDialog(true)}
                             >
                               {attachedFiles.length + uploadedFilesInfo.length}{" "}
                               {attachedFiles.length +
@@ -1992,7 +1990,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
                               1
                                 ? "file attached"
                                 : "files attached"}
-                            </span>
+                            </button>
                           )}
                         </div>
                         {/* Tooltip for errors */}
@@ -2004,7 +2002,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
                           </div>
                         )}
                         {/* Tooltip */}
-                        <div className="absolute -top-20 left-1 w-52 bg-gray-700 text-white text-xs rounded py-2 px-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-200 z-10 shadow-lg">
+                        <div className="absolute -top-20 right-0 w-52 bg-gray-700 text-white text-xs rounded py-2 px-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-200 z-10 shadow-lg">
                           {attachedFiles.length + uploadedFilesInfo.length >=
                           MAX_FILES ? (
                             <>
@@ -2670,7 +2668,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
               className={`py-2 px-4 text-white rounded-md mr-2 flex items-center ${
                 isSubmitting
                   ? "bg-blue-400 cursor-not-allowed"
-                  : "bg-blue-500 hover:bg-blue-600"
+                  : "bg-blue-600 hover:bg-blue-700"
               }`}
             >
               <span className={isSubmitting ? "mr-2" : ""}>
@@ -2839,3 +2837,4 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
 };
 
 export default HelpRequestForm;
+

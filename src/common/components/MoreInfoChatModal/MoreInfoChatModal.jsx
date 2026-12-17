@@ -17,6 +17,8 @@ async function translateText(text /*, targetLang */) {
 // TODO: replace hardcoded defaults with dynamic user_id and req_id
 const buildPayload = (requestData, loggedInUserId) => ({
   user_id:
+    requestData?.creatorId ||
+    requestData?.creator_id ||
     requestData?.requesterId ||
     requestData?.requester_id ||
     requestData?.userId ||
@@ -24,6 +26,8 @@ const buildPayload = (requestData, loggedInUserId) => ({
     loggedInUserId,
   req_id: requestData?.requestId || requestData?.req_id || requestData?.id,
 });
+
+const API_ERROR_MESSAGE = "An error occurred. We can not fetch the answer.";
 
 const counterColorClass = (remaining) => {
   if (remaining >= 3) return "bg-green-500";
@@ -44,6 +48,8 @@ const MoreInfoChatModal = ({
   const [inputText, setInputText] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const chatEndRef = useRef(null);
+  const modalRef = useRef(null);
+  const previouslyFocusedRef = useRef(null);
   const { t } = useTranslation();
   const { user } = useSelector((state) => state.auth);
 
@@ -63,6 +69,67 @@ const MoreInfoChatModal = ({
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading, isInitialLoading]);
+
+  // Focus management: save the trigger, trap Tab inside the dialog, close on
+  // Escape, and restore focus to the trigger when the modal closes.
+  useEffect(() => {
+    if (!show) return undefined;
+
+    previouslyFocusedRef.current = document.activeElement;
+
+    const modalNode = modalRef.current;
+
+    const getFocusable = () =>
+      modalNode
+        ? Array.from(
+            modalNode.querySelectorAll(
+              'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+            ),
+          )
+        : [];
+
+    // Move initial focus into the dialog.
+    const focusable = getFocusable();
+    (focusable[0] || modalNode)?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        handleClose();
+        return;
+      }
+
+      if (e.key !== "Tab") return;
+
+      const items = getFocusable();
+      if (items.length === 0) {
+        e.preventDefault();
+        return;
+      }
+
+      const first = items[0];
+      const last = items[items.length - 1];
+      const active = document.activeElement;
+
+      if (e.shiftKey) {
+        if (active === first || !modalNode?.contains(active)) {
+          e.preventDefault();
+          last.focus();
+        }
+      } else if (active === last || !modalNode?.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      previouslyFocusedRef.current?.focus?.();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show]);
 
   if (!show) return null;
 
@@ -89,10 +156,12 @@ const MoreInfoChatModal = ({
         conversation_history: nextMessages,
       };
       const rawReply = await moreInformationChat(payload);
-      const aiReply = rawReply?.body?.answer ?? "";
-      const localizedReply = needsTranslation
-        ? await translateText(aiReply, i18n.language)
-        : aiReply;
+      const answer = rawReply?.body?.answer;
+      const aiReply = answer ? answer : API_ERROR_MESSAGE;
+      const localizedReply =
+        needsTranslation && answer
+          ? await translateText(aiReply, i18n.language)
+          : aiReply;
 
       setMessages((prev) => [
         ...prev,
@@ -103,7 +172,7 @@ const MoreInfoChatModal = ({
         ...prev,
         {
           role: "assistant",
-          content: "An error occurred while fetching the response.",
+          content: API_ERROR_MESSAGE,
         },
       ]);
     } finally {
@@ -142,12 +211,20 @@ const MoreInfoChatModal = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50 p-4">
+    <div
+      className="fixed inset-0 bg-gray-600 bg-opacity-50 flex justify-center items-center z-50 p-4"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) handleClose();
+      }}
+    >
       <div
-        className="bg-white rounded-lg shadow-lg w-full max-w-2xl flex flex-col"
+        ref={modalRef}
+        tabIndex={-1}
+        className="bg-white rounded-lg shadow-lg w-full max-w-2xl flex flex-col focus:outline-none"
         style={{ height: "80vh" }}
         role="dialog"
         aria-modal="true"
+        aria-label={t("AI_CHAT")}
       >
         {/* Header */}
         <div className="flex items-center justify-between px-4 py-3 border-b border-gray-200">

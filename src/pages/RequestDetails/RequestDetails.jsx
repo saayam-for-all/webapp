@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 // import RequestDetailsSidebar from "./RequestDetailsSidebar";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { IoPersonCircle } from "react-icons/io5";
 import { RiUserStarLine } from "react-icons/ri";
@@ -8,9 +8,12 @@ import { useSelector } from "react-redux";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import RequestButton from "../../common/components/RequestButton/RequestButton";
 import {
-  getComments,
   getMyRequests,
   deleteRequest,
+  getRequestComments,
+  addRequestComment,
+  updateRequestComment,
+  deleteRequestComment,
 } from "../../services/requestServices";
 import HelpRequestForm from "../HelpRequest/HelpRequestForm";
 import CommentsSection from "./CommentsSection";
@@ -29,12 +32,38 @@ import {
   Typography,
 } from "@mui/material";
 
+const assertCommentsApiSuccess = (response) => {
+  if (response?.success === false) {
+    throw new Error("The comments request was unsuccessful.");
+  }
+  return response;
+};
+
+const normalizeComments = (response) => {
+  const result = response?.data ?? response?.body ?? response;
+  const commentList = Array.isArray(result)
+    ? result
+    : Array.isArray(result?.comments)
+      ? result.comments
+      : [];
+
+  return commentList.map((item) => ({
+    ...item,
+    id: item.commentId ?? item.id,
+    name: item.requesterName ?? item.name ?? "",
+    message: item.comment ?? item.message ?? "",
+    date: item.createdAt ?? item.date ?? "",
+  }));
+};
+
 const RequestDetails = () => {
   const { t } = useTranslation();
   const location = useLocation();
   const { id } = useParams();
   const [requestData, setRequestData] = useState(undefined);
   const [comments, setComments] = useState([]);
+  const [isCommentsLoading, setIsCommentsLoading] = useState(false);
+  const [commentsLoadError, setCommentsLoadError] = useState(false);
   const [tab, setTab] = useState("Comments");
   const [isEditing, setIsEditing] = useState(false);
   const navigate = useNavigate();
@@ -42,7 +71,7 @@ const RequestDetails = () => {
   const [findVolunteerDialogOpen, setFindVolunteerDialogOpen] = useState(false);
   const leadVolunteerName = "Ethan Marshall";
 
-  const requestId = id || location.state?.id;
+  const requestId = id || location.state?.id || location.state?.requestId;
   const currentUser = useSelector((state) => state.auth.user);
   const userDbId = useSelector((state) => state.auth.user?.userDbId);
 
@@ -76,12 +105,100 @@ const RequestDetails = () => {
         })
         .catch(() => {});
     }
-    getComments()
-      .then((res) => {
-        setComments(res["body"]);
-      })
-      .catch(() => {});
   }, []);
+
+  const fetchComments = useCallback(async () => {
+    const response = await getRequestComments({
+      requesterId: userDbId,
+      requestId,
+    });
+    return normalizeComments(assertCommentsApiSuccess(response));
+  }, [userDbId, requestId]);
+
+  // After a successful add, edit or delete, reload the list so it matches
+  // the server. A failed reload keeps the current list on screen.
+  const refreshComments = async () => {
+    try {
+      const commentList = await fetchComments();
+      setComments(commentList);
+      setCommentsLoadError(false);
+    } catch (error) {
+      console.error("Failed to refresh request comments:", error);
+    }
+  };
+
+  const assertCommentIdentity = () => {
+    if (!userDbId || !requestId) {
+      throw new Error("Requester or request ID is missing.");
+    }
+  };
+
+  const handleAddComment = async (commentText) => {
+    assertCommentIdentity();
+    assertCommentsApiSuccess(
+      await addRequestComment({
+        requesterId: userDbId,
+        requestId,
+        comment: commentText,
+      }),
+    );
+    await refreshComments();
+  };
+
+  const handleUpdateComment = async (commentId, commentText) => {
+    assertCommentIdentity();
+    assertCommentsApiSuccess(
+      await updateRequestComment({
+        requesterId: userDbId,
+        commentId,
+        comment: commentText,
+      }),
+    );
+    await refreshComments();
+  };
+
+  const handleDeleteComment = async (commentId) => {
+    assertCommentIdentity();
+    assertCommentsApiSuccess(
+      await deleteRequestComment({ requesterId: userDbId, commentId }),
+    );
+    await refreshComments();
+  };
+
+  useEffect(() => {
+    if (tab !== "Comments") return undefined;
+
+    if (!userDbId || !requestId) {
+      setComments([]);
+      setCommentsLoadError(true);
+      setIsCommentsLoading(false);
+      return undefined;
+    }
+
+    let cancelled = false;
+    setComments([]);
+    setCommentsLoadError(false);
+    setIsCommentsLoading(true);
+
+    fetchComments()
+      .then((commentList) => {
+        if (!cancelled) setComments(commentList);
+      })
+      .catch((error) => {
+        console.error("Failed to load request comments:", error);
+        if (!cancelled) {
+          setComments([]);
+          setCommentsLoadError(true);
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setIsCommentsLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, requestId, userDbId, fetchComments]);
 
   const getFullName = (...parts) => parts.filter(Boolean).join(" ").trim();
 
@@ -98,6 +215,15 @@ const RequestDetails = () => {
   const isStewardReviewRequest =
     requestData?.sourceDashboard === "STEWARD" &&
     requestData?.sourceTab === "reviewRequests";
+  const isResolved =
+    String(
+      requestData?.status || requestData?.requestStatus?.requestStatus || "",
+    ).toUpperCase() === "RESOLVED";
+
+  const handleResolveRequest = () => {
+    // Status changes are UI-only until a backend API is available.
+    setRequestData((previous) => ({ ...previous, status: "RESOLVED" }));
+  };
 
   const creatorName =
     requestData?.creatorName ||
@@ -413,6 +539,17 @@ const RequestDetails = () => {
                 {/* Orange area actions (only on Details tab) */}
                 {tab === "Details" && (
                   <div className="absolute top-4 right-4 flex items-center gap-3 flex-wrap">
+                    {isMyRequest && !isResolved && (
+                      <button
+                        type="button"
+                        className="bg-green-600 text-white text-sm px-6 py-2 rounded-lg hover:bg-green-700"
+                        onClick={handleResolveRequest}
+                      >
+                        {t("enums:requestStatus.RESOLVED", {
+                          defaultValue: "Resolved",
+                        })}
+                      </button>
+                    )}
                     <button
                       className="bg-blue-500 text-white text-sm px-6 py-2 rounded-lg hover:bg-blue-600"
                       onClick={() => setIsEditing(true)}
@@ -438,7 +575,14 @@ const RequestDetails = () => {
                 {showEmergency ? (
                   <EmergencyContact embedded />
                 ) : tab === "Comments" ? (
-                  <CommentsSection comments={comments} />
+                  <CommentsSection
+                    comments={comments}
+                    isLoading={isCommentsLoading}
+                    hasLoadError={commentsLoadError}
+                    onAddComment={handleAddComment}
+                    onEditComment={handleUpdateComment}
+                    onDeleteComment={handleDeleteComment}
+                  />
                 ) : tab === "Volunteers" ? (
                   <HelpingVolunteers />
                 ) : (
@@ -489,7 +633,7 @@ const RequestDetails = () => {
               fullWidth
               maxWidth="sm"
             >
-              <DialogTitle>{t("DELETE_ACTION")}</DialogTitle>
+              <DialogTitle>{t("DELETE_REQUEST")}</DialogTitle>
 
               <DialogContent>
                 <Typography>{t("REASON")}</Typography>

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { signInWithRedirect } from "aws-amplify/auth";
 import { useTranslation } from "react-i18next";
-import { IoIosArrowDown } from "react-icons/io";
 import { IoSearchOutline } from "react-icons/io5";
+import SearchCancelIconButton from "../../common/components/SearchCancelIconButton/SearchCancelIconButton";
 import { useSelector } from "react-redux";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ToastContainer, toast } from "react-toastify";
@@ -14,6 +14,7 @@ import SuperAdminDashboard from "./views/SuperAdminDashboard";
 import VolunteerDashboard from "./views/VolunteerDashboard";
 import { stewardReviewRequestsMockData } from "./data";
 import { MdOutlineContactPhone } from "react-icons/md";
+import { IoIosArrowDown, IoIosClose } from "react-icons/io";
 
 import {
   getAccessibleDashboards,
@@ -833,6 +834,26 @@ const Dashboard = ({ userRole }) => {
   const handleVolunteerTypeBlur = createBlurHandler(
     setIsVolunteerTypeDropdownOpen,
   );
+
+  const clearAllFilters = () => {
+    setStatusFilter({});
+    setCategoryFilter({});
+    setTypeFilter({});
+    setPriorityFilter({});
+    setCalamityFilter({});
+    setVolunteerTypeFilter({});
+    setCurrentPage(1);
+  };
+
+  const showClearAll =
+    [DASHBOARDS.BENEFICIARY, DASHBOARDS.VOLUNTEER].includes(
+      selectedDashboard,
+    ) ||
+    ([DASHBOARDS.ADMIN, DASHBOARDS.SUPER_ADMIN, DASHBOARDS.STEWARD].includes(
+      selectedDashboard,
+    ) &&
+      activeTab === "myRequests");
+
   const handleTypeBlur = createBlurHandler(setIsTypeDropdownOpen);
   const handlePriorityBlur = createBlurHandler(setIsPriorityDropdownOpen);
   const handleCalamityBlur = createBlurHandler(setIsCalamityDropdownOpen);
@@ -875,6 +896,11 @@ const Dashboard = ({ userRole }) => {
 
   const handleSearchChange = (event) => {
     setSearchTerm(event.target.value);
+    setCurrentPage(1);
+  };
+
+  const handleClearSearch = () => {
+    setSearchTerm("");
     setCurrentPage(1);
   };
 
@@ -1170,8 +1196,14 @@ const Dashboard = ({ userRole }) => {
             placeholder="Search..."
             value={searchTerm}
             onChange={handleSearchChange}
-            className="p-2 rounded-md flex-grow block w-full ps-10 bg-gray-50"
+            className="p-2 pe-10 rounded-md flex-grow block w-full ps-10 bg-gray-50"
           />
+          {searchTerm && (
+            <SearchCancelIconButton
+              onClick={handleClearSearch}
+              className="absolute end-2 top-1/2 -translate-y-1/2"
+            />
+          )}
         </div>
       </div>
       <div className="mb-4 flex flex-wrap gap-2 px-10 items-center">
@@ -1431,6 +1463,17 @@ const Dashboard = ({ userRole }) => {
             </div>
           )}
 
+        {showClearAll && (
+          <button
+            type="button"
+            onClick={clearAllFilters}
+            className="bg-blue-50 flex items-center gap-1 rounded-md py-2 px-4 font-light text-gray-600 hover:bg-gray-300"
+          >
+            <IoIosClose className="text-xl" />
+            {t("CLEAR_ALL")}
+          </button>
+        )}
+
         {[DASHBOARDS.ADMIN, DASHBOARDS.SUPER_ADMIN].includes(
           selectedDashboard,
         ) &&
@@ -1481,8 +1524,8 @@ const Dashboard = ({ userRole }) => {
         hideProgressBar
         pauseOnHover
       />
-      <div className="flex items-center justify-between gap-4 mb-2">
-        <div className="flex items-center gap-2">
+      <div className="flex flex-col items-stretch gap-4 mb-2 md:flex-row md:flex-wrap md:items-center md:justify-between">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Link
             to="/request"
             onClick={(e) => {
@@ -1524,13 +1567,13 @@ const Dashboard = ({ userRole }) => {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="flex ml-auto gap-2 items-center">
+        <div className="flex items-center gap-2 w-full min-w-0 md:w-auto md:ml-auto">
+          <div className="flex gap-2 items-center w-full min-w-0 md:w-auto">
             {isDropdownVisible && accessibleDashboards.length > 0 && (
               <select
                 value={selectedDashboard}
                 onChange={(e) => handleDashboardChange(e.target.value)}
-                className="text-blue-500 font-semibold underline italic py-2"
+                className="text-blue-500 font-semibold underline italic py-2 w-full min-w-0 max-w-full md:w-auto"
               >
                 {accessibleDashboards.map((dash) => (
                   <option key={dash} value={dash}>
@@ -1622,7 +1665,7 @@ const Dashboard = ({ userRole }) => {
                   header === "beneficiaryCreatorDisplayId" ||
                   header === "leadVolunteerDisplayId"
                     ? { tab: "profile" }
-                    : request
+                    : { ...request, sourceDashboard: selectedDashboard }
                 }
                 searchFilters={
                   activeTab === "analytics" ? null : dashboardSearchFilters
@@ -1671,7 +1714,7 @@ const Dashboard = ({ userRole }) => {
                   header === "beneficiaryCreatorDisplayId" ||
                   header === "leadVolunteerDisplayId"
                     ? { tab: "profile" }
-                    : request
+                    : { ...request, sourceDashboard: selectedDashboard }
                 }
                 searchFilters={
                   activeTab === "analytics" ? null : dashboardSearchFilters
@@ -1737,7 +1780,10 @@ const Dashboard = ({ userRole }) => {
                     ? `/request/${request[resolveKey(header)]}`
                     : null
                 }
-                getLinkState={(request) => request}
+                getLinkState={(request) => ({
+                  ...request,
+                  sourceDashboard: selectedDashboard,
+                })}
                 searchFilters={dashboardSearchFilters}
               />
             )}

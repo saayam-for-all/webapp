@@ -32,8 +32,9 @@ jest.mock("../../services/volunteerServices", () => ({
 jest.mock("./StepperControl", () => {
   const ActualStepperControl = jest.requireActual("./StepperControl").default;
   const React = require("react");
+  const PropTypes = require("prop-types");
 
-  return function TestStepperControl(props) {
+  function TestStepperControl(props) {
     return React.createElement(
       React.Fragment,
       null,
@@ -48,8 +49,21 @@ jest.mock("./StepperControl", () => {
         "Force Next",
       ),
     );
+  }
+
+  TestStepperControl.propTypes = {
+    handleClick: PropTypes.func.isRequired,
   };
+
+  return TestStepperControl;
 });
+
+const createValidPngFile = (name = "valid.png") =>
+  new File(
+    [new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])],
+    name,
+    { type: "image/png" },
+  );
 
 describe("PromoteToVolunteer Component", () => {
   beforeEach(() => {
@@ -1650,7 +1664,7 @@ describe("PromoteToVolunteer Component", () => {
     });
 
     // 4. Select valid file
-    const validFile = new File(["valid"], "valid.png", { type: "image/png" });
+    const validFile = createValidPngFile();
     fireEvent.change(fileInput, { target: { files: [validFile] } });
     await waitFor(() => {
       expect(screen.getByText("valid.png")).toBeInTheDocument();
@@ -1697,7 +1711,7 @@ describe("PromoteToVolunteer Component", () => {
       ).toBeInTheDocument();
     });
     const fileInput = document.querySelector('input[type="file"]');
-    const validFile = new File(["valid"], "valid.png", { type: "image/png" });
+    const validFile = createValidPngFile();
     fireEvent.change(fileInput, { target: { files: [validFile] } });
 
     await waitFor(() => {
@@ -1705,6 +1719,11 @@ describe("PromoteToVolunteer Component", () => {
     });
 
     // Select a future document expiry date before proceeding.
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "mockTranslate(EXPIRY_DATE_OPTION)",
+      }),
+    );
     const expiryDateInput = screen.getByLabelText(
       "mockTranslate(DOCUMENT_EXPIRY_DATE)",
     );
@@ -2127,7 +2146,7 @@ describe("Issue #1914 - Document Expiry Date", () => {
     return formatLocalDate(date);
   };
 
-  const renderIdentification = async () => {
+  const renderIdentificationStep = async () => {
     renderWithProviders(<PromoteToVolunteer />, {
       preloadedState: MOCK_STATE_LOGGED_IN,
     });
@@ -2136,11 +2155,23 @@ describe("Issue #1914 - Document Expiry Date", () => {
     fireEvent.click(screen.getByTestId("next-button"));
 
     await waitFor(() => {
+      expect(screen.getByRole("radiogroup")).toBeInTheDocument();
+    });
+  };
+
+  const renderIdentification = async () => {
+    await renderIdentificationStep();
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "mockTranslate(EXPIRY_DATE_OPTION)",
+      }),
+    );
+
+    await waitFor(() => {
       expect(
         screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
       ).toBeInTheDocument();
     });
-
     return screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)");
   };
 
@@ -2148,7 +2179,7 @@ describe("Issue #1914 - Document Expiry Date", () => {
     const fileInput = document.querySelector('input[type="file"]');
     fireEvent.change(fileInput, {
       target: {
-        files: [new File(["valid"], "identity.png", { type: "image/png" })],
+        files: [createValidPngFile("identity.png")],
       },
     });
   };
@@ -2158,6 +2189,33 @@ describe("Issue #1914 - Document Expiry Date", () => {
     uploadValidFile();
 
     expect(screen.getByTestId("next-button")).toBeDisabled();
+  });
+
+  it("allows continuing when the document has no expiry date", async () => {
+    await renderIdentification();
+    uploadValidFile();
+
+    fireEvent.click(
+      screen.getByRole("radio", { name: "mockTranslate(NO_EXPIRY_DATE)" }),
+    );
+
+    expect(
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByText("mockTranslate(SELECT_EXPIRY_DATE_OPTION_ERROR)"),
+    ).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.getByTestId("next-button")).not.toBeDisabled();
+    });
+
+    fireEvent.click(screen.getByTestId("next-button"));
+
+    await waitFor(() => {
+      expect(
+        screen.getByText("mockTranslate(common:SKILLS_SELECTOR_TITLE)"),
+      ).toBeInTheDocument();
+    });
   });
 
   it("rejects today's date", async () => {
@@ -2196,6 +2254,10 @@ describe("Issue #1914 - Document Expiry Date", () => {
       ).toBe(futureDate);
     });
 
+    await waitFor(() => {
+      expect(screen.getByTestId("next-button")).not.toBeDisabled();
+    });
+
     fireEvent.click(screen.getByTestId("next-button"));
 
     await waitFor(() => {
@@ -2220,7 +2282,9 @@ describe("Issue #1914 - Document Expiry Date", () => {
     fireEvent.change(input, { target: { value: dateOffset(30) } });
 
     expect(input).toHaveAttribute("aria-invalid", "false");
-    expect(screen.getByTestId("next-button")).not.toBeDisabled();
+    await waitFor(() => {
+      expect(screen.getByTestId("next-button")).not.toBeDisabled();
+    });
 
     fireEvent.click(screen.getByTestId("next-button"));
 
@@ -2229,6 +2293,68 @@ describe("Issue #1914 - Document Expiry Date", () => {
         screen.getByText("mockTranslate(common:SKILLS_SELECTOR_TITLE)"),
       ).toBeInTheDocument();
     });
+  });
+
+  it("places the expiry date input below the expiry-date radio option", async () => {
+    await renderIdentification();
+
+    const group = screen.getByRole("radiogroup");
+    const expiryOption = screen.getByRole("radio", {
+      name: "mockTranslate(EXPIRY_DATE_OPTION)",
+    });
+    const dateInput = screen.getByLabelText(
+      "mockTranslate(DOCUMENT_EXPIRY_DATE)",
+    );
+
+    expect(group).toContainElement(expiryOption);
+    expect(group).toContainElement(dateInput);
+    expect(dateInput.parentElement).toHaveClass("ml-6", "w-full");
+    expect(
+      expiryOption.compareDocumentPosition(dateInput) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("shows the date input only after selecting Expiry Date", async () => {
+    await renderIdentificationStep();
+
+    expect(
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("radio", {
+        name: "mockTranslate(EXPIRY_DATE_OPTION)",
+      }),
+    );
+
+    expect(
+      await screen.findByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).toBeInTheDocument();
+  });
+
+  it("shows the selected filename and a delete icon beside the upload control", async () => {
+    await renderIdentification();
+    uploadValidFile();
+
+    expect(await screen.findByText("identity.png")).toBeInTheDocument();
+    const removeButton = screen.getByRole("button", {
+      name: "mockTranslate(REMOVE)",
+    });
+    expect(removeButton).toBeInTheDocument();
+    expect(removeButton.parentElement).toContainElement(
+      screen.getByText("identity.png"),
+    );
+    expect(
+      screen.queryByText("mockTranslate(FILE): identity.png"),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(removeButton);
+
+    expect(screen.queryByText("identity.png")).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "mockTranslate(REMOVE)" }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -2242,10 +2368,12 @@ describe("Issue #1914 - Defensive expiry validation", () => {
     });
 
     await waitFor(() => {
-      expect(
-        screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
-      ).toBeInTheDocument();
+      expect(screen.getByRole("radiogroup")).toBeInTheDocument();
     });
+
+    expect(
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
 
     expect(screen.getByTestId("next-button")).toBeDisabled();
 
@@ -2256,7 +2384,8 @@ describe("Issue #1914 - Defensive expiry validation", () => {
     ).toBeInTheDocument();
 
     expect(
-      screen.getByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
-    ).toBeInTheDocument();
+      screen.queryByLabelText("mockTranslate(DOCUMENT_EXPIRY_DATE)"),
+    ).not.toBeInTheDocument();
   });
 });
+

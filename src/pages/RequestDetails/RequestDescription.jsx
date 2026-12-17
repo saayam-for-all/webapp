@@ -45,14 +45,6 @@ const RequestDescription = ({ requestData, requestId, requesterId }) => {
     requestData?.createdDate ||
     requestData?.createdAt;
 
-  const formattedDate = creationDateValue
-    ? new Date(creationDateValue).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "—";
-
   const updatedDateValue =
     requestData?.lastUpdatedAt ||
     requestData?.updatedDate ||
@@ -60,15 +52,27 @@ const RequestDescription = ({ requestData, requestId, requesterId }) => {
     requestData?.lastUpdated ||
     requestData?.modifiedDate;
 
-  const formattedUpdatedDate = updatedDateValue
-    ? new Date(updatedDateValue).toLocaleDateString("en-US", {
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      })
-    : "—";
-
   const lang = i18n.resolvedLanguage || i18n.language || "en";
+
+  const formatDateTime = (dateValue) => {
+    if (!dateValue) return "—";
+
+    const date = new Date(dateValue);
+
+    if (Number.isNaN(date.getTime())) return "—";
+
+    return new Intl.DateTimeFormat(lang, {
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "numeric",
+      minute: "2-digit",
+    }).format(date);
+  };
+
+  const formattedDate = formatDateTime(creationDateValue);
+  const formattedUpdatedDate = formatDateTime(updatedDateValue);
+
   const categoriesBundle = i18n.hasResourceBundle?.(lang, "categories")
     ? i18n.getResourceBundle(lang, "categories")
     : i18n.getResourceBundle("en", "categories");

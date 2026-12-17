@@ -3,8 +3,10 @@ import LoadingIndicator from "../../../common/components/Loading/Loading";
 import PropTypes from "prop-types";
 import ApplicationAnalytics from "../components/Analytics/ApplicationAnalytics";
 import GoogleAnalytics from "../components/Analytics/GoogleAnalytics";
+import { useTranslation } from "react-i18next";
 
 const SuperAdminDashboard = (props) => {
+  const { t } = useTranslation();
   const {
     activeTab,
     handleTabChange,
@@ -41,7 +43,7 @@ const SuperAdminDashboard = (props) => {
           }`}
           onClick={() => handleTabChange("analytics")}
         >
-          Analytics
+          {t("ANALYTICS")}
         </button>
         <button
           className={`flex-1 py-3 text-center cursor-pointer border-b-2 font-bold ${
@@ -51,7 +53,7 @@ const SuperAdminDashboard = (props) => {
           }`}
           onClick={() => handleTabChange("myRequests")}
         >
-          All Requests
+          {t("ALL_REQUESTS")}
         </button>
       </div>
 
@@ -69,7 +71,7 @@ const SuperAdminDashboard = (props) => {
         } mr-1`}
               onClick={() => setAnalyticsSubtab("Infrastructure")}
             >
-              Infrastructure
+              {t("INFRASTRUCTURE")}
             </button>
             <button
               className={`flex-1 py-2 text-center cursor-pointer border-b-2 font-semibold 
@@ -80,7 +82,7 @@ const SuperAdminDashboard = (props) => {
         } mr-1`}
               onClick={() => setAnalyticsSubtab("Application Analytics")}
             >
-              Application Analytics
+              {t("APPLICATION_ANALYTICS")}
             </button>
             <button
               className={`flex-1 py-2 text-center cursor-pointer border-b-2 font-semibold 
@@ -91,7 +93,7 @@ const SuperAdminDashboard = (props) => {
         }`}
               onClick={() => setAnalyticsSubtab("Google Analytics")}
             >
-              Google Analytics
+              {t("GOOGLE_ANALYTICS")}
             </button>
           </div>
         )}
@@ -103,7 +105,7 @@ const SuperAdminDashboard = (props) => {
                 <p className="text-gray-700">
                   To view infrastructure related analytics from AWS CloudWatch,{" "}
                   <a
-                    href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/Saayam-Dashboard"
+                    href="https://us-east-1.console.aws.amazon.com/cloudwatch/home?region=us-east-1#dashboards/dashboard/Errors-and-Health-checks"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-blue-600 hover:text-blue-800 hover:underline font-medium"

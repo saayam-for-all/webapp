@@ -1,5 +1,6 @@
 import "@testing-library/jest-dom";
 import { fireEvent, render, screen, cleanup } from "@testing-library/react";
+import { useState } from "react";
 import Skills from "./Skills";
 
 jest.mock("react-i18next", () => ({
@@ -235,5 +236,271 @@ describe("Skills selection and mobile navigation", () => {
     fireEvent.click(mobileItem("JAVASCRIPT"));
 
     expect(setSelectedSkills).toHaveBeenCalledWith(["javascript"]);
+  });
+});
+
+describe("Skills parent category selection indicators (#1989)", () => {
+  afterEach(cleanup);
+
+  it("marks multiple main categories when their skills are selected", () => {
+    renderSkills(["javascript", "cooking"]);
+
+    expect(item("TECHNOLOGY")).toHaveTextContent("✓");
+    expect(item("COOKING")).toHaveTextContent("✓");
+
+    expect(mobileItem("TECHNOLOGY").parentElement).toHaveTextContent("✓");
+    expect(mobileItem("COOKING").parentElement).toHaveTextContent("✓");
+  });
+
+  it("does not mark a parent category without selected descendants", () => {
+    renderSkills(["cooking"]);
+
+    expect(item("TECHNOLOGY")).not.toHaveTextContent("✓");
+    expect(item("COOKING")).toHaveTextContent("✓");
+  });
+
+  it("keeps the parent marked while another descendant remains selected", () => {
+    renderSkills(["javascript", "python"]);
+
+    expect(item("TECHNOLOGY")).toHaveTextContent("✓");
+    expect(mobileItem("TECHNOLOGY").parentElement).toHaveTextContent("✓");
+  });
+});
+
+describe("Skills multi-category interaction (#1989)", () => {
+  afterEach(cleanup);
+
+  it("preserves indicators after selecting skills from different categories", () => {
+    const TestWrapper = () => {
+      const [selectedSkills, setSelectedSkills] = useState([]);
+
+      return (
+        <Skills
+          selectedSkills={selectedSkills}
+          setSelectedSkills={setSelectedSkills}
+          categories={categories}
+        />
+      );
+    };
+
+    render(<TestWrapper />);
+
+    // Select a nested skill from Technology.
+    fireEvent.mouseEnter(item("TECHNOLOGY"));
+    fireEvent.click(item("DESIGN"));
+
+    expect(item("TECHNOLOGY")).toHaveTextContent("✓");
+
+    // Select a skill from another main category.
+    fireEvent.click(item("COOKING"));
+
+    // Both main categories must retain their indicators.
+    expect(item("TECHNOLOGY")).toHaveTextContent("✓");
+    expect(item("COOKING")).toHaveTextContent("✓");
+
+    expect(mobileItem("TECHNOLOGY").parentElement).toHaveTextContent("✓");
+    expect(mobileItem("COOKING").parentElement).toHaveTextContent("✓");
+  });
+});
+
+describe("Volunteer wizard GenAI selected skills (#2041)", () => {
+  afterEach(cleanup);
+
+  const renderWizardSkills = (selectedSkills = []) => {
+    const setSelectedSkills = jest.fn();
+
+    render(
+      <Skills
+        selectedSkills={selectedSkills}
+        setSelectedSkills={setSelectedSkills}
+        categories={categories}
+        enableSkillSuggestions
+        suggestionSession={null}
+        setSuggestionSession={jest.fn()}
+      />,
+    );
+
+    return { setSelectedSkills };
+  };
+
+  it("shows the description field in the volunteer wizard", () => {
+    renderWizardSkills();
+
+    expect(screen.getByLabelText("Description")).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", {
+        name: "Suggest Skills",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("displays instructional text above the description field", () => {
+    renderWizardSkills();
+
+    const helper = screen.getByText(
+      "Describe your skills in the box below to see suggestions, or choose them from the Skills Picker. If you don't see a match, select the General category.",
+    );
+
+    const description = screen.getByLabelText("Description");
+
+    expect(
+      helper.compareDocumentPosition(description) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("uses consistent typography for volunteer skills subheadings", () => {
+    renderWizardSkills();
+
+    const description = screen.getByText("Description", {
+      selector: "label",
+    });
+
+    const skillsPicker = screen.getByRole("heading", {
+      name: "Skills Picker",
+    });
+
+    const selectedSkills = screen.getByText("common:SELECTED_SKILLS");
+
+    [description, skillsPicker, selectedSkills].forEach((heading) => {
+      expect(heading).toHaveClass("text-lg", "font-semibold");
+    });
+  });
+
+  it("shows the Skills Picker heading above the manual picker", () => {
+    renderWizardSkills();
+
+    const heading = screen.getByRole("heading", {
+      name: "Skills Picker",
+    });
+
+    const description = screen.getByLabelText("Description");
+    const category = item("COOKING");
+
+    expect(
+      description.compareDocumentPosition(heading) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+
+    expect(
+      heading.compareDocumentPosition(category) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
+  it("does not add the wizard Skills Picker heading to the profile", () => {
+    renderSkills();
+
+    expect(
+      screen.queryByRole("heading", { name: "Skills Picker" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("does not show GenAI suggestions in the profile picker", () => {
+    renderSkills();
+
+    expect(screen.queryByLabelText("Description")).not.toBeInTheDocument();
+  });
+
+  it("shows all selected skills inside one container", () => {
+    renderWizardSkills(["python", "cooking", "design"]);
+
+    expect(screen.getAllByTestId("selected-skills-container")).toHaveLength(1);
+  });
+
+  it("arranges selected skills horizontally with wrapping", () => {
+    renderWizardSkills(["python", "cooking", "design"]);
+
+    const container = screen.getByTestId("selected-skills-container");
+
+    expect(container).toHaveClass("flex", "flex-wrap", "gap-2");
+    expect(container).not.toHaveClass("flex-col");
+    expect(container.children).toHaveLength(3);
+
+    Array.from(container.children).forEach((skill) => {
+      expect(skill).toHaveClass("inline-flex", "max-w-full", "min-w-0");
+    });
+  });
+
+  it("allows long skill paths to wrap without shrinking remove buttons", () => {
+    renderWizardSkills(["python"]);
+
+    const container = screen.getByTestId("selected-skills-container");
+
+    expect(container.querySelector("span")).toHaveClass(
+      "min-w-0",
+      "break-words",
+    );
+
+    expect(container.querySelector("button")).toHaveClass("shrink-0");
+  });
+
+  it("preserves the existing profile selected skills layout", () => {
+    renderSkills(["python", "cooking"]);
+
+    expect(
+      screen.queryByTestId("selected-skills-container"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("displays full category hierarchy", () => {
+    renderWizardSkills(["python"]);
+
+    expect(screen.getByTestId("selected-skills-container")).toHaveTextContent(
+      "TECHNOLOGY > PROGRAMMING > PYTHON",
+    );
+  });
+
+  it("sorts selected skills alphabetically", () => {
+    renderWizardSkills(["python", "design", "cooking", "javascript"]);
+
+    const container = screen.getByTestId("selected-skills-container");
+
+    const labels = Array.from(container.querySelectorAll("span")).map(
+      (element) => element.textContent,
+    );
+
+    expect(labels).toEqual([
+      "COOKING",
+      "TECHNOLOGY > DESIGN",
+      "TECHNOLOGY > PROGRAMMING > JAVASCRIPT",
+      "TECHNOLOGY > PROGRAMMING > PYTHON",
+    ]);
+  });
+
+  it("displays duplicate skills only once", () => {
+    renderWizardSkills(["python", "python", "cooking"]);
+
+    const container = screen.getByTestId("selected-skills-container");
+
+    expect(container.querySelectorAll("button")).toHaveLength(2);
+  });
+
+  it("removes an individual skill without removing others", () => {
+    const { setSelectedSkills } = renderWizardSkills(["python", "cooking"]);
+
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: "common:REMOVE_SKILL: TECHNOLOGY > PROGRAMMING > PYTHON",
+      }),
+    );
+
+    expect(setSelectedSkills).toHaveBeenCalledWith(["cooking"]);
+  });
+
+  it("preserves manual skill selection in the GenAI wizard", () => {
+    const { setSelectedSkills } = renderWizardSkills(["python"]);
+
+    fireEvent.click(item("COOKING"));
+
+    expect(setSelectedSkills).toHaveBeenCalledWith(["python", "cooking"]);
+  });
+
+  it("preserves parent category selection indicators", () => {
+    renderWizardSkills(["python", "cooking"]);
+
+    expect(item("TECHNOLOGY")).toHaveTextContent("✓");
+    expect(item("COOKING")).toHaveTextContent("✓");
   });
 });

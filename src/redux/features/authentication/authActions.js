@@ -17,6 +17,7 @@ import {
 } from "../../../services/requestServices";
 
 import { getUserId } from "../../../services/volunteerServices";
+import { resolveOptionalCountryIso } from "../../../utils/countryUtils";
 import { loadCategories } from "../help_request/requestActions";
 import {
   changeUiLanguage,
@@ -202,13 +203,25 @@ export const checkAuthStatus = () => async (dispatch) => {
       );
     }
 
+    const countryCode = resolveOptionalCountryIso(
+      attributes["custom:Country"] ?? attributes.zoneinfo,
+    );
+
     let userDbId = null;
+    let isEu = null;
     if (attributes.email) {
       try {
-        const result = await getUserId(attributes.email);
-        userDbId = result?.data?.user_id || result?.data?.id || null;
+        const result = await getUserId(attributes.email, countryCode);
+        const userData = result?.data ?? result;
+        userDbId =
+          userData?.user_id || userData?.userId || userData?.id || null;
         if (userDbId) {
           localStorage.setItem("userDbId", userDbId);
+        }
+        const rawIsEu = result?.data?.is_eu ?? result?.is_eu;
+        if (typeof rawIsEu === "boolean") {
+          isEu = rawIsEu;
+          localStorage.setItem("is_eu", JSON.stringify(isEu));
         }
       } catch (dbError) {
         console.warn(
@@ -229,6 +242,7 @@ export const checkAuthStatus = () => async (dispatch) => {
       attributes,
       groups,
       userDbId,
+      is_eu: isEu,
       cognitoGroups: groups,
     };
     dispatch(
@@ -294,6 +308,7 @@ export const logout = () => async (dispatch) => {
     // navigates the browser away, so code after it may not run.
     localStorage.removeItem("expireTime");
     localStorage.removeItem("userDbId");
+    localStorage.removeItem("is_eu");
     dispatch(logoutSuccess());
 
     await signOut();
@@ -303,13 +318,21 @@ export const logout = () => async (dispatch) => {
   }
 };
 
+const RATE_LIMIT_ERROR_NAMES = new Set([
+  "LimitExceededException",
+  "TooManyRequestsException",
+]);
+
 export const forgotPassword = (email) => async (dispatch) => {
   dispatch(resetPasswordRequest());
   try {
     await resetPassword({ username: email });
+    return { rateLimited: false };
   } catch (error) {
-    console.log(error);
-    dispatch(resetPasswordFailure(error.message));
+    const isRateLimited =
+      RATE_LIMIT_ERROR_NAMES.has(error?.name) ||
+      RATE_LIMIT_ERROR_NAMES.has(error?.code);
+    return { rateLimited: isRateLimited };
   }
 };
 

@@ -43,6 +43,28 @@ export const getComments = async () => {
   return response.data;
 };
 
+export const getRequestComments = async (payload) => {
+  const response = await api.post(endpoints.REQUEST_COMMENTS_LIST, payload);
+  return response.data;
+};
+
+export const addRequestComment = async (payload) => {
+  const response = await api.post(endpoints.REQUEST_COMMENTS, payload);
+  return response.data;
+};
+
+export const updateRequestComment = async (payload) => {
+  const response = await api.put(endpoints.REQUEST_COMMENTS, payload);
+  return response.data;
+};
+
+export const deleteRequestComment = async (payload) => {
+  const response = await api.delete(endpoints.REQUEST_COMMENTS, {
+    data: payload,
+  });
+  return response.data;
+};
+
 export const checkProfanity = async (content) => {
   const response = await api.post(endpoints.CHECK_PROFANITY, content);
   return response.data;
