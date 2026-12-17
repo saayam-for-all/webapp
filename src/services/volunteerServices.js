@@ -123,9 +123,12 @@ export const saveVolunteerStep3Skills = async (userId, catIds) => {
   return response.data;
 };
 
-export const getUserId = async (email) => {
+export const getUserId = async (email, countryCode = "") => {
   try {
-    const response = await api.post(endpoints.GET_USER_ID, { email });
+    const response = await api.post(endpoints.GET_USER_ID, {
+      email,
+      countryCode: countryCode || "",
+    });
     return response.data;
   } catch (error) {
     const message =

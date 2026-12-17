@@ -1993,7 +1993,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
                           </div>
                         )}
                         {/* Tooltip */}
-                        <div className="absolute -top-20 left-1 w-52 bg-gray-700 text-white text-xs rounded py-2 px-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-200 z-10 shadow-lg">
+                        <div className="absolute -top-20 right-0 w-52 bg-gray-700 text-white text-xs rounded py-2 px-3 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-opacity duration-200 z-10 shadow-lg">
                           {attachedFiles.length + uploadedFilesInfo.length >=
                           MAX_FILES ? (
                             <>
