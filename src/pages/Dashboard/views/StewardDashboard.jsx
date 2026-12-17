@@ -40,7 +40,7 @@ const StewardDashboard = (props) => {
     ...v,
     "User Id": v.userId,
     "Updated Time": v.updatedAt ? new Date(v.updatedAt).toLocaleString() : "",
-    "Volunteering Request": "Review",
+    "Volunteering Request": t("REVIEW"),
     volunteerRequestId: v.volunteerRequestId,
   }));
 

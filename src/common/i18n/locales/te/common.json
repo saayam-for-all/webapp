@@ -847,5 +847,7 @@
   "Beneficiary ID / Creator ID": "లబ్ధిదారుడి ఐడి / సృష్టికర్త ఐడి",
   "Lead Volunteer ID": "ప్రధాన వాలంటీర్ ఐడి",
   "OR_LABEL": "లేదా",
-  "SEARCH_BUTTON": "వెతకండి"
+  "SEARCH_BUTTON": "వెతకండి",
+  "USER_ID": "వినియోగదారు ఐడి",
+  "VOLUNTEERING_REQUEST": "స్వచ్ఛంద సేవ అభ్యర్థన"
 }

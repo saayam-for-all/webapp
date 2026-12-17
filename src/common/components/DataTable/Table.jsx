@@ -89,6 +89,9 @@ const Table = ({
   const resolveKey = (header) => dataKeyMap[header] || header;
 
   const headerLabelMap = {
+    "User Id": t("USER_ID"),
+    "Updated Time": t("Last Updated"),
+    "Volunteering Request": t("VOLUNTEERING_REQUEST"),
     status: t("STATUS"),
     subject: t("SUBJECT"),
     type: t("TYPE"),
