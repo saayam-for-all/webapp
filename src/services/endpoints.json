@@ -50,5 +50,8 @@
   "MOCK_ORG_DATA": "v1/ml/mockOrgData",
   "GET_KPI_ANALYTICS": "v1/ml/kpiAnalytics",
   "VOLUNTEER_APPLICATION_ANALYTICS": "v1/ml/volunteerApplicationAnalytics",
-  "VOLUNTEER_STEP_3_SKILLS": "v1/volunteer/volunteerStep3/skills"
+  "GROWTH_TREND_ANALYTICS": "v1/ml/growth_trend_analytics",
+  "SIZE_CONTRIBUTION_ANALYTICS": "v1/ml/size_contribution_analytics",
+  "VOLUNTEER_STEP_3_SKILLS": "v1/volunteer/volunteerStep3/skills",
+  "ORG_RATING_TYPE_ANALYTICS": "v1/ml/rating_type_analytics"
 }
