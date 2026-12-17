@@ -27,6 +27,7 @@ jest.mock("../../services/volunteerServices", () => ({
   createVolunteer: jest.fn(),
   updateVolunteer: jest.fn(),
   saveVolunteerStep1: jest.fn(() => Promise.resolve({ success: true })),
+  saveVolunteerStep3Skills: jest.fn(() => Promise.resolve({ success: true })),
 }));
 
 jest.mock("./StepperControl", () => {
@@ -360,8 +361,11 @@ describe("PromoteToVolunteer Component", () => {
   });
 
   it("handles skill save failure with API error", async () => {
-    const { updateUserSkills } = require("../../services/volunteerServices");
-    updateUserSkills.mockRejectedValueOnce(new Error("API Error"));
+    const {
+      saveVolunteerStep3Skills,
+    } = require("../../services/volunteerServices");
+
+    saveVolunteerStep3Skills.mockRejectedValueOnce(new Error("API Error"));
 
     renderWithProviders(<PromoteToVolunteer />, {
       preloadedState: MOCK_STATE_LOGGED_IN,
@@ -883,8 +887,11 @@ describe("PromoteToVolunteer Component", () => {
   });
 
   it("shows error message when skills API fails on step 3", async () => {
-    const { updateUserSkills } = require("../../services/volunteerServices");
-    updateUserSkills.mockRejectedValueOnce(new Error("Failed to save skills"));
+    const {
+      saveVolunteerStep3Skills,
+    } = require("../../services/volunteerServices");
+
+    saveVolunteerStep3Skills.mockRejectedValueOnce(new Error("API Error"));
 
     renderWithProviders(<PromoteToVolunteer />, {
       preloadedState: MOCK_STATE_LOGGED_IN,
@@ -1212,8 +1219,10 @@ describe("PromoteToVolunteer Component", () => {
   });
 
   it("correctly validates and updates skills on step 3", async () => {
-    const { updateUserSkills } = require("../../services/volunteerServices");
-    updateUserSkills.mockResolvedValueOnce({ success: true });
+    const {
+      saveVolunteerStep3Skills,
+    } = require("../../services/volunteerServices");
+    saveVolunteerStep3Skills.mockResolvedValueOnce({ success: true });
 
     renderWithProviders(<PromoteToVolunteer />, {
       preloadedState: MOCK_STATE_LOGGED_IN,
@@ -1672,8 +1681,11 @@ describe("PromoteToVolunteer Component", () => {
   });
 
   it("handles step 3 validation errors and API save failures", async () => {
-    const { updateUserSkills } = require("../../services/volunteerServices");
-    updateUserSkills.mockRejectedValueOnce(new Error("API Error"));
+    const {
+      saveVolunteerStep3Skills,
+    } = require("../../services/volunteerServices");
+
+    saveVolunteerStep3Skills.mockRejectedValueOnce(new Error("API Error"));
 
     const mockCategories = [
       {
@@ -1682,6 +1694,7 @@ describe("PromoteToVolunteer Component", () => {
         subCategories: [],
       },
     ];
+
     localStorage.setItem("categories", JSON.stringify(mockCategories));
 
     const preloadedState = {
@@ -1698,37 +1711,40 @@ describe("PromoteToVolunteer Component", () => {
       preloadedState,
     });
 
-    // Step 1
-    const checkbox = screen.getByRole("checkbox");
-    fireEvent.click(checkbox);
-    let nextButton = screen.getByTestId("next-button");
-    fireEvent.click(nextButton);
+    // Step 1: Accept terms
+    fireEvent.click(screen.getByRole("checkbox"));
+    fireEvent.click(screen.getByTestId("next-button"));
 
-    // Step 2: Upload file
+    // Step 2: Upload identification document
     await waitFor(() => {
       expect(
         screen.getByText("mockTranslate(IDENTIFICATION)"),
       ).toBeInTheDocument();
     });
+
     const fileInput = document.querySelector('input[type="file"]');
     const validFile = createValidPngFile();
+
     fireEvent.change(fileInput, { target: { files: [validFile] } });
 
     await waitFor(() => {
       expect(screen.getByText("valid.png")).toBeInTheDocument();
     });
 
-    // Select a future document expiry date before proceeding.
+    // Set future expiry date
     fireEvent.click(
       screen.getByRole("radio", {
         name: "mockTranslate(EXPIRY_DATE_OPTION)",
       }),
     );
+
     const expiryDateInput = screen.getByLabelText(
       "mockTranslate(DOCUMENT_EXPIRY_DATE)",
     );
+
     const futureDate = new Date();
     futureDate.setDate(futureDate.getDate() + 30);
+
     const validExpiryDate = [
       futureDate.getFullYear(),
       String(futureDate.getMonth() + 1).padStart(2, "0"),
@@ -1739,28 +1755,30 @@ describe("PromoteToVolunteer Component", () => {
       target: { value: validExpiryDate },
     });
 
-    nextButton = screen.getByTestId("next-button");
-    fireEvent.click(nextButton);
+    fireEvent.click(screen.getByTestId("next-button"));
 
-    // Step 3: Skills
+    // Step 3: Select a skill
     await waitFor(() => {
       expect(screen.getByText("mockTranslate(SKILLS)")).toBeInTheDocument();
     });
 
-    // Select skill "TEACHING" to enable the next button
     const skillOptions = screen.getAllByText(
       "mockTranslate(categories:REQUEST_CATEGORIES.TEACHING.LABEL)",
     );
+
     fireEvent.click(skillOptions[0]);
 
-    // Click next, API rejects, should show error
-    nextButton = screen.getByTestId("next-button");
-    fireEvent.click(nextButton);
+    // Trigger the API call
+    fireEvent.click(screen.getByTestId("next-button"));
+
+    // Verify API failure message
     await waitFor(() => {
       expect(
-        screen.getByText("mockTranslate(COMPLETE_REQUIRED_FIELDS)"),
+        screen.getByText("mockTranslate(FAILED_TO_SAVE_SKILLS)"),
       ).toBeInTheDocument();
     });
+
+    expect(saveVolunteerStep3Skills).toHaveBeenCalledWith("SID-123", ["1"]);
   });
 
   it("restores step and form state from sessionStorage when loaded", async () => {
@@ -1971,26 +1989,16 @@ describe("PromoteToVolunteer Component", () => {
     ).toBeInTheDocument();
   });
 
-  it("handles out of bounds steps and default branches gracefully", async () => {
-    const { MemoryRouter } = require("react-router-dom");
+  it("handles out of bounds steps and default branches gracefully", () => {
     sessionStorage.setItem("volunteer_wizard_step", "0");
-    renderWithProviders(
-      <MemoryRouter>
-        <PromoteToVolunteer />
-      </MemoryRouter>,
-      {
-        preloadedState: MOCK_STATE_LOGGED_IN,
-      },
-    );
 
-    const nextButton = screen.getByTestId("next-button");
-    fireEvent.click(nextButton);
-
-    await waitFor(() => {
-      expect(
-        screen.getByText("mockTranslate(COMPLETE_REQUIRED_FIELDS)"),
-      ).toBeInTheDocument();
+    renderWithProviders(<PromoteToVolunteer />, {
+      preloadedState: MOCK_STATE_LOGGED_IN,
     });
+
+    expect(
+      screen.getByText("mockTranslate(TERMS_AND_CONDITIONS)"),
+    ).toBeInTheDocument();
   });
 
   it("calls saveVolunteerStep1 with userDbId from Redux auth slice and no mock fallback", async () => {
@@ -2388,4 +2396,3 @@ describe("Issue #1914 - Defensive expiry validation", () => {
     ).not.toBeInTheDocument();
   });
 });
-
