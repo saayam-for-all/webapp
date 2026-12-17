@@ -8,8 +8,8 @@ import { useSearchParams } from "react-router-dom";
 import TermsConditions from "./steps/TermsConditions";
 import VolunteerCourse from "./steps/VolunteerCourse";
 import {
-  updateUserSkills,
   saveVolunteerStep1,
+  saveVolunteerStep3Skills,
 } from "../../services/volunteerServices";
 import { useSelector } from "react-redux";
 import { useTranslation } from "react-i18next";
@@ -116,7 +116,6 @@ const PromoteToVolunteer = () => {
     return [];
   });
   const [categories, setCategories] = useState([]);
-  const [skillSuggestionSession, setSkillSuggestionSession] = useState(null);
   const [availabilitySlots, setAvailabilitySlots] = useState(() => {
     const cachedData = getSessionStorageItem("volunteer_form_data");
     if (cachedData) {
@@ -150,6 +149,7 @@ const PromoteToVolunteer = () => {
   const volunteerDataRef = useRef({});
   const [errorMessage, setErrorMessage] = useState("");
   const [isUploaded, setIsUploaded] = useState(false);
+  const [isSavingSkills, setIsSavingSkills] = useState(false);
 
   // Save current step to sessionStorage
   useEffect(() => {
@@ -238,9 +238,6 @@ const PromoteToVolunteer = () => {
             selectedSkills={selectedSkills}
             setSelectedSkills={setSelectedSkills}
             categories={categories}
-            enableSkillSuggestions
-            suggestionSession={skillSuggestionSession}
-            setSuggestionSession={setSkillSuggestionSession}
           />
         );
       case 4:
@@ -287,6 +284,7 @@ const PromoteToVolunteer = () => {
   };
 
   const handleClick = async (direction) => {
+    if (currentStep === 3 && isSavingSkills) return;
     let newStep = currentStep;
     let isValidStep = false;
 
@@ -341,21 +339,39 @@ const PromoteToVolunteer = () => {
           break;
         case 3: {
           isValidStep = selectedSkills.length > 0;
+
+          if (!isValidStep) {
+            break;
+          }
+
+          if (!userDBId) {
+            setErrorMessage("Unable to identify user. Please log in again.");
+            return;
+          }
+
           updateVolunteerData({
-            step: currentStep,
+            step: 3,
             userId: userDBId,
             skills: extractSkillsFromArray(selectedSkills),
           });
-          if (isValidStep && userDBId) {
-            try {
-              const skillsToSave = selectedSkills.map((skill) => String(skill));
-              await updateUserSkills(userDBId, skillsToSave);
-            } catch (skillError) {
-              console.error("Failed to save skills to API:", skillError);
-              setErrorMessage(t("FAILED_TO_SAVE_SKILLS"));
-              isValidStep = false;
-            }
+
+          try {
+            setIsSavingSkills(true);
+
+            const catIds = selectedSkills.map((skill) => String(skill));
+
+            await saveVolunteerStep3Skills(userDBId, catIds);
+          } catch (skillError) {
+            console.error(
+              "Failed to save volunteer Step 3 skills:",
+              skillError,
+            );
+            setErrorMessage(t("FAILED_TO_SAVE_SKILLS"));
+            return;
+          } finally {
+            setIsSavingSkills(false);
           }
+
           break;
         }
         case 4: {
@@ -418,6 +434,7 @@ const PromoteToVolunteer = () => {
           handleClick={handleClick}
           currentStep={currentStep}
           steps={steps}
+          isSavingSkills={isSavingSkills}
           isAcknowledged={isAcknowledged}
           isUploaded={isUploaded}
           isExpiryDateValid={isExpiryDateValid}
@@ -430,5 +447,4 @@ const PromoteToVolunteer = () => {
     </div>
   );
 };
-
 export default PromoteToVolunteer;

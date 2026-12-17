@@ -16,6 +16,7 @@ import {
   saveVolunteerStep1,
   getNotificationSettings,
   updateNotificationSettings,
+  saveVolunteerStep3Skills,
 } from "./volunteerServices";
 
 jest.mock("./api");
@@ -306,6 +307,30 @@ describe("updateUserSkills", () => {
       skills: ["0.0.0.0.0", "4.2"],
     });
     expect(result).toEqual({ success: true });
+  });
+});
+
+describe("saveVolunteerStep3Skills", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it("saves volunteer step 3 skills successfully", async () => {
+    const responseData = { success: true };
+    const userId = "SID-123";
+    const catIds = ["1.1", "4.3.3"];
+
+    api.put.mockResolvedValueOnce({ data: responseData });
+
+    const result = await saveVolunteerStep3Skills(userId, catIds);
+
+    expect(api.put).toHaveBeenCalledWith(expect.any(String), {
+      userId: "SID-123",
+      step: 3,
+      catIds: ["1.1", "4.3.3"],
+    });
+
+    expect(result).toEqual(responseData);
   });
 });
 

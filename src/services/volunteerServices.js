@@ -114,6 +114,15 @@ export const saveVolunteerStep1 = async (payload) => {
   return response.data;
 };
 
+export const saveVolunteerStep3Skills = async (userId, catIds) => {
+  const response = await api.put(endpoints.VOLUNTEER_STEP_3_SKILLS, {
+    userId,
+    step: 3,
+    catIds,
+  });
+  return response.data;
+};
+
 export const getUserId = async (email, countryCode = "") => {
   try {
     const response = await api.post(endpoints.GET_USER_ID, {
