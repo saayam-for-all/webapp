@@ -297,7 +297,73 @@ describe("authActions", () => {
       );
     });
 
-    it("falls back to zoneinfo when custom:Country is absent", async () => {
+    it("extracts userDbId and is_eu when GetUserByEmailCountry returns data as an array", async () => {
+      const { fetchUserAttributes } = require("aws-amplify/auth");
+      const { getUserId } = require("../../../services/volunteerServices");
+
+      fetchUserAttributes.mockResolvedValue({
+        ...mockUserAttributes,
+        email: "monesh6302@gmail.com",
+        "custom:Country": "US",
+      });
+
+      getUserId.mockResolvedValue({
+        success: true,
+        statusCode: 200,
+        data: [
+          {
+            is_eu: false,
+            id: "SID-00-000-000-000-000-290",
+            emailAddress: "monesh6302@gmail.com",
+          },
+          {
+            is_eu: false,
+            id: "SID-00-000-000-000-000-344",
+            emailAddress: "monesh6302@gmail.com",
+          },
+        ],
+      });
+
+      await checkAuthStatus()(dispatch);
+
+      expect(getUserId).toHaveBeenCalledWith("monesh6302@gmail.com", "US");
+      expect(localStorageMock.setItem).toHaveBeenCalledWith(
+        "userDbId",
+        "SID-00-000-000-000-000-290",
+      );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith("is_eu", "false");
+      expect(dispatch).toHaveBeenCalledWith(
+        loginSuccess({
+          user: expect.objectContaining({
+            userDbId: "SID-00-000-000-000-000-290",
+            is_eu: false,
+          }),
+        }),
+      );
+    });
+
+    it("handles empty data array from GetUserByEmailCountry gracefully", async () => {
+      const { getUserId } = require("../../../services/volunteerServices");
+
+      getUserId.mockResolvedValue({
+        success: true,
+        statusCode: 200,
+        data: [],
+      });
+
+      await checkAuthStatus()(dispatch);
+
+      expect(localStorageMock.setItem).not.toHaveBeenCalledWith(
+        "userDbId",
+        expect.anything(),
+      );
+      expect(localStorageMock.setItem).not.toHaveBeenCalledWith(
+        "is_eu",
+        expect.anything(),
+      );
+    });
+
+    it("only reads countryCode from custom:Country and ignores zoneinfo", async () => {
       const { fetchUserAttributes } = require("aws-amplify/auth");
       const { getUserId } = require("../../../services/volunteerServices");
 
@@ -307,19 +373,22 @@ describe("authActions", () => {
       });
 
       getUserId.mockResolvedValue({
-        data: {
-          userId: "SID-EU-000-002",
-          is_eu: true,
-        },
+        data: [
+          {
+            id: "SID-US-000-002",
+            is_eu: false,
+          },
+        ],
       });
 
       await checkAuthStatus()(dispatch);
 
-      expect(getUserId).toHaveBeenCalledWith("switzerland@example.com", "CH");
+      expect(getUserId).toHaveBeenCalledWith("switzerland@example.com", "");
       expect(localStorageMock.setItem).toHaveBeenCalledWith(
         "userDbId",
-        "SID-EU-000-002",
+        "SID-US-000-002",
       );
+      expect(localStorageMock.setItem).toHaveBeenCalledWith("is_eu", "false");
     });
 
     it("stores userDbId in localStorage when getUserId returns user_id", async () => {
