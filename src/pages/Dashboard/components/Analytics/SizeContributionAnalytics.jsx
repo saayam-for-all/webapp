@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import PropTypes from "prop-types";
 import {
   BarChart,
   Bar,
@@ -6,9 +7,6 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  PieChart,
-  Pie,
-  Cell,
   ResponsiveContainer,
 } from "recharts";
 import ChartContainer from "./charts/ChartContainer";
@@ -32,7 +30,6 @@ const TIME_RANGE_BUTTONS = [
 ];
 
 const SIZE_ORDER = ["small", "medium", "large"];
-const DONUT_COLORS = ["#3b82f6", "#10b981"];
 
 // API response shape (POST {} returns every preset window):
 // {
@@ -71,6 +68,35 @@ const parseContributionData = (arr) => {
       percentage: percentage == null ? null : Number(percentage),
     }))
     .filter((s) => s.value > 0);
+};
+
+// The API puts each organization in at most one bucket ("Collaborator" or
+// "Contributor"). For the nested view, contributors count as collaborators and
+// collaborators count as organizations, so the circles are built from sums.
+const buildNesting = (slices, totalOrgs) => {
+  const countOf = (type) =>
+    slices.find((s) => String(s.name).toLowerCase() === type)?.value ?? 0;
+  const collaboratorsOnly = countOf("collaborator");
+  const contributors = countOf("contributor");
+  const collaborators = collaboratorsOnly + contributors;
+  const organizations = Math.max(totalOrgs, collaborators);
+  return {
+    organizations,
+    organizationsOnly: organizations - collaborators,
+    collaborators,
+    collaboratorsOnly,
+    contributors,
+  };
+};
+
+const CirclePill = ({ children }) => (
+  <span className="mt-1 px-2 py-0.5 rounded-full bg-white/80 text-[10px] text-gray-700 whitespace-nowrap">
+    {children}
+  </span>
+);
+
+CirclePill.propTypes = {
+  children: PropTypes.node.isRequired,
 };
 
 // Pick one period's data. A custom-range response may come back under a
@@ -167,6 +193,7 @@ const SizeContributionAnalytics = () => {
   const totalOrgs =
     sizeData.reduce((sum, d) => sum + d.count, 0) ||
     contributionSlices.reduce((sum, s) => sum + s.value, 0);
+  const nesting = buildNesting(contributionSlices, totalOrgs);
 
   // Custom range needs both dates, and the start can't be after the end.
   const needsDates =
@@ -307,75 +334,48 @@ const SizeContributionAnalytics = () => {
 
         <ChartContainer
           title="Collaborator vs Contributor"
-          description="Share of organizations actively collaborating"
+          description="Contributors count as collaborators, and collaborators as organizations"
         >
           {renderBody(
             contributionSlices.length === 0,
-            <div className="flex items-center justify-center gap-6 h-[220px]">
-              {/* Donut with the total centred inside the ring */}
-              <div className="relative w-[180px] h-[180px] shrink-0">
-                <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={contributionSlices}
-                      dataKey="value"
-                      nameKey="name"
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={55}
-                      outerRadius={85}
-                      startAngle={90}
-                      endAngle={-270}
-                      stroke="#fff"
-                    >
-                      {contributionSlices.map((s, i) => (
-                        <Cell
-                          key={s.name}
-                          fill={DONUT_COLORS[i % DONUT_COLORS.length]}
-                        />
-                      ))}
-                    </Pie>
-                    <Tooltip />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                  <span className="text-xs text-gray-500">Total Orgs</span>
-                  <span className="text-xl font-bold text-gray-800">
-                    {totalOrgs}
+            <div className="flex items-center justify-center h-[270px]">
+              {/* Nested circles, all resting on the same bottom point */}
+              <div
+                role="img"
+                aria-label={`${nesting.organizations} organizations, ${nesting.collaborators} collaborators, ${nesting.contributors} contributors`}
+                className="relative w-[260px] h-[260px]"
+              >
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[260px] h-[260px] rounded-full bg-blue-100 border border-blue-200 flex flex-col items-center pt-3">
+                  <span className="text-xs font-semibold text-gray-700">
+                    Organizations
+                  </span>
+                  <span className="text-lg font-bold leading-6 text-gray-800">
+                    {nesting.organizations}
+                  </span>
+                  <CirclePill>
+                    {`Organizations only: ${nesting.organizationsOnly}`}
+                  </CirclePill>
+                </div>
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[184px] h-[184px] rounded-full bg-teal-100 border border-teal-200 flex flex-col items-center pt-3">
+                  <span className="text-xs font-semibold text-gray-700">
+                    Collaborators
+                  </span>
+                  <span className="text-lg font-bold leading-6 text-gray-800">
+                    {nesting.collaborators}
+                  </span>
+                  <CirclePill>
+                    {`Collaborators only: ${nesting.collaboratorsOnly}`}
+                  </CirclePill>
+                </div>
+                <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[108px] h-[108px] rounded-full bg-green-200 border border-green-300 flex flex-col items-center justify-center">
+                  <span className="text-xs font-semibold text-gray-700">
+                    Contributors
+                  </span>
+                  <span className="text-lg font-bold leading-6 text-gray-800">
+                    {nesting.contributors}
                   </span>
                 </div>
               </div>
-
-              {/* Legend: dot, name, bold count, grey percentage */}
-              <ul className="space-y-3 text-sm">
-                {contributionSlices.map((s, i) => {
-                  const pct =
-                    s.percentage ??
-                    (totalOrgs ? (s.value / totalOrgs) * 100 : 0);
-                  return (
-                    <li key={s.name}>
-                      <div className="flex items-center gap-2 text-gray-700">
-                        <span
-                          className="inline-block w-2.5 h-2.5 rounded-full"
-                          style={{
-                            backgroundColor:
-                              DONUT_COLORS[i % DONUT_COLORS.length],
-                          }}
-                        />
-                        {s.name}
-                      </div>
-                      <div className="pl-[18px]">
-                        <span className="font-bold text-gray-800">
-                          {s.value}
-                        </span>{" "}
-                        <span className="text-xs text-gray-500">
-                          ({pct.toFixed(1)}%)
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ul>
             </div>,
           )}
         </ChartContainer>
