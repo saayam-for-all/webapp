@@ -1,4 +1,4 @@
-import { resolveCountryIso } from "./countryUtils";
+import { resolveCountryIso, resolveOptionalCountryIso } from "./countryUtils";
 
 describe("resolveCountryIso", () => {
   it("returns US for null", () => {
@@ -31,5 +31,29 @@ describe("resolveCountryIso", () => {
 
   it("falls back to US for unrecognized string", () => {
     expect(resolveCountryIso("Narnia")).toBe("US");
+  });
+});
+
+describe("resolveOptionalCountryIso", () => {
+  it("returns empty string for null, undefined, or whitespace", () => {
+    expect(resolveOptionalCountryIso(null)).toBe("");
+    expect(resolveOptionalCountryIso(undefined)).toBe("");
+    expect(resolveOptionalCountryIso("")).toBe("");
+    expect(resolveOptionalCountryIso("   ")).toBe("");
+  });
+
+  it("returns uppercase ISO Alpha-2 code for valid codes", () => {
+    expect(resolveOptionalCountryIso("CH")).toBe("CH");
+    expect(resolveOptionalCountryIso("ch")).toBe("CH");
+    expect(resolveOptionalCountryIso(" US ")).toBe("US");
+  });
+
+  it("converts full country names to ISO Alpha-2", () => {
+    expect(resolveOptionalCountryIso("Switzerland")).toBe("CH");
+    expect(resolveOptionalCountryIso("United States")).toBe("US");
+  });
+
+  it("preserves trimmed unrecognized non-empty values", () => {
+    expect(resolveOptionalCountryIso(" XX ")).toBe("XX");
   });
 });

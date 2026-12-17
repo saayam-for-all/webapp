@@ -359,16 +359,45 @@ describe("getUserId", () => {
     jest.resetAllMocks();
   });
 
-  it("should call api.post with correct endpoint and email in body", async () => {
-    const mockResponse = { data: { data: { id: "123" } } };
+  it("should call api.post with GetUserByEmailCountry endpoint, email, and countryCode", async () => {
+    const mockResponse = { data: { data: { user_id: "123", is_eu: true } } };
     api.post.mockResolvedValue(mockResponse);
 
-    const result = await getUserId("test@example.com");
+    const result = await getUserId("testeu-user@testeu1234.com", "CH");
 
-    expect(api.post).toHaveBeenCalledWith("v1/volunteer/getUserIdByEmail", {
-      email: "test@example.com",
-    });
+    expect(api.post).toHaveBeenCalledWith(
+      "v1/volunteer/GetUserByEmailCountry",
+      {
+        email: "testeu-user@testeu1234.com",
+        countryCode: "CH",
+      },
+    );
     expect(result).toEqual(mockResponse.data);
+  });
+
+  it("should default countryCode to empty string when omitted or falsy", async () => {
+    const mockResponse = { data: { data: { id: "123", is_eu: false } } };
+    api.post.mockResolvedValue(mockResponse);
+
+    const result = await getUserId("test11-user@yahoo.com");
+
+    expect(api.post).toHaveBeenCalledWith(
+      "v1/volunteer/GetUserByEmailCountry",
+      {
+        email: "test11-user@yahoo.com",
+        countryCode: "",
+      },
+    );
+    expect(result).toEqual(mockResponse.data);
+
+    await getUserId("test11-user@yahoo.com", null);
+    expect(api.post).toHaveBeenLastCalledWith(
+      "v1/volunteer/GetUserByEmailCountry",
+      {
+        email: "test11-user@yahoo.com",
+        countryCode: "",
+      },
+    );
   });
 
   it("should throw error with server message when API returns error response", async () => {
@@ -376,7 +405,7 @@ describe("getUserId", () => {
       response: { data: { message: "User not found" } },
     });
 
-    await expect(getUserId("bad@example.com")).rejects.toThrow(
+    await expect(getUserId("bad@example.com", "US")).rejects.toThrow(
       "User not found",
     );
   });

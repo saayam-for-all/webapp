@@ -31,7 +31,7 @@
   "DELETE_PROFILE_IMAGE": "v1/volunteer/profileImage",
   "DELETE_HELP_REQUEST": "v1/request/deleteRequest",
   "VIEW_PROFILE_IMAGE": "v1/volunteer/profileImage/view",
-  "GET_USER_ID": "v1/volunteer/getUserIdByEmail",
+  "GET_USER_ID": "v1/volunteer/GetUserByEmailCountry",
   "GET_CATEGORIES": "v1/request/mockHelpCategories",
   "GET_METADATA": "v1/request/api/metadata",
   "GET_ENUMS": "v1/request/mockEnums",

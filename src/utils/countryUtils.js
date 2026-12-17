@@ -13,3 +13,11 @@ export const resolveCountryIso = (zoneinfo) => {
   if (countryCodes[zoneinfo]) return zoneinfo;
   return countryNameToCode[zoneinfo] || "US";
 };
+
+export const resolveOptionalCountryIso = (zoneinfo) => {
+  const trimmed = String(zoneinfo || "").trim();
+  if (!trimmed) return "";
+  const upper = trimmed.toUpperCase();
+  if (countryCodes[upper]) return upper;
+  return countryNameToCode[trimmed] || trimmed;
+};
