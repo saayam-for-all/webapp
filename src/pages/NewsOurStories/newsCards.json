@@ -1,0 +1,247 @@
+[
+  {
+    "id": "europe_roadtrip",
+    "date": "11/23/2026",
+    "titleKey": "EUROPE_ROADTRIP_TITLE",
+    "descriptionKey": "EUROPE_ROADTRIP_DESC",
+    "image": "/news/europe-roadtrip-collage.webp",
+    "imageFit": "contain",
+    "links": {
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "aria_university",
+    "date": "08/04/2026",
+    "titleKey": "ARIA_UNIVERSITY_TITLE",
+    "descriptionKey": "ARIA_UNIVERSITY_DESC",
+    "image": "/news/withRajaKandRaoC_SiliconAndhra.webp",
+    "links": {
+      "raja": {
+        "text": "Raja Krishnamoorthi",
+        "url": "https://en.wikipedia.org/wiki/Raja_Krishnamoorthi"
+      },
+      "rao": {
+        "text": "Rao Charagondla",
+        "url": "https://www.linkedin.com/in/charagondla/"
+      },
+      "university": {
+        "text": "Silicon Andhra (Aria) University",
+        "url": "https://aria.edu/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "walmart",
+    "date": "08/04/2026",
+    "titleKey": "WALMART_TITLE",
+    "descriptionKey": "WALMART_DESC",
+    "image": "/news/walmart_spark_good.webp",
+    "links": {
+      "grant": {
+        "text": "Walmart Spark Good Grant",
+        "url": "https://walmart.org"
+      },
+      "store": {
+        "text": "Walmart Store #2486",
+        "url": "https://www.walmart.com/store/2486-san-jose-ca"
+      }
+    }
+  },
+  {
+    "id": "jensen_huang",
+    "date": "05/02/2025",
+    "titleKey": "JENSEN_HUANG_TITLE",
+    "descriptionKey": "JENSEN_HUANG_DESC",
+    "image": "/news/Jensen_CEO_NVIDIA.webp",
+    "links": {
+      "jensen": {
+        "text": "Jensen Huang",
+        "url": "https://www.linkedin.com/in/jenhsunhuang/"
+      },
+      "nvidia": {
+        "text": "NVIDIA",
+        "url": "https://www.nvidia.com/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "vishal_sikka",
+    "date": "05/02/2025",
+    "titleKey": "VISHAL_SIKKA_TITLE",
+    "descriptionKey": "VISHAL_SIKKA_DESC",
+    "image": "/news/VishalSikka.webp",
+    "links": {
+      "vishal": {
+        "text": "Vishal Sikka",
+        "url": "https://www.linkedin.com/in/vishal-sikka-869a6b2/"
+      },
+      "company": {
+        "text": "Hang Ten Systems",
+        "url": "https://hangtensystem.com/"
+      }
+    }
+  },
+  {
+    "id": "ramesh_ramana",
+    "date": "02/09/2026",
+    "titleKey": "RAMESH_RAMANA_TITLE",
+    "descriptionKey": "RAMESH_RAMANA_DESC",
+    "image": "/news/RameshMaturuAndRamanaYerneni.webp",
+    "links": {
+      "ramesh": {
+        "text": "Ramesh Maturu",
+        "url": "https://www.linkedin.com/in/rameshmaturu/"
+      },
+      "ramana": {
+        "text": "Ramana Yerneni",
+        "url": "https://www.linkedin.com/in/ramanayerneni/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "san_ramon_walk",
+    "date": "05/02/2025",
+    "titleKey": "SAN_RAMON_WALK_TITLE",
+    "descriptionKey": "SAN_RAMON_WALK_DESC",
+    "image": "/news/17_Mile_walk.webp",
+    "links": {
+      "sateesh": {
+        "text": "Sateesh Mucharla",
+        "url": "https://www.linkedin.com/in/mucharla/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "indian_consular",
+    "date": "05/02/2025",
+    "titleKey": "INDIAN_CONSULAR_TITLE",
+    "descriptionKey": "INDIAN_CONSULAR_DESC",
+    "image": "/news/Indian_Consular.webp",
+    "links": {
+      "srikar": {
+        "text": "Dr. Srikar Reddy Koppula",
+        "url": "https://www.linkedin.com/in/srikar-reddy-koppula-b966aa293/"
+      },
+      "consular": {
+        "text": "Indian Consular",
+        "url": "https://www.cgisf.gov.in/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "amit_zavery",
+    "date": "05/02/2025",
+    "titleKey": "AMIT_ZAVERY_TITLE",
+    "descriptionKey": "AMIT_ZAVERY_DESC",
+    "image": "/news/AmitZavery.webp",
+    "links": {
+      "amit": {
+        "text": "Amit Zavery",
+        "url": "https://www.linkedin.com/in/amitzavery/"
+      },
+      "servicenow": {
+        "text": "ServiceNow",
+        "url": "https://www.servicenow.com/"
+      },
+      "broadridge": {
+        "text": "Broadridge",
+        "url": "https://www.broadridge.com/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "madhusudhan_sai",
+    "date": "05/02/2025",
+    "titleKey": "MADHUSUDHAN_SAI_TITLE",
+    "descriptionKey": "MADHUSUDHAN_SAI_DESC",
+    "image": "/news/MadhusudhanSai.webp",
+    "links": {
+      "madhusudhan": {
+        "text": "Madhusudhan Sai",
+        "url": "https://srimadhusudansai.com/"
+      },
+      "anand": {
+        "text": "Anand Kuchibhotla",
+        "url": "https://www.linkedin.com/in/anandkuchibhotla/"
+      },
+      "university": {
+        "text": "Aria University",
+        "url": "https://www.aria.edu/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  },
+  {
+    "id": "murali_krishnamurthy",
+    "date": "05/02/2025",
+    "titleKey": "MURALI_KRISHNAMURTHY_TITLE",
+    "descriptionKey": "MURALI_KRISHNAMURTHY_DESC",
+    "image": "/news/Muralidharan.webp",
+    "links": {
+      "murali": {
+        "text": "Murali Krishnamurthy",
+        "url": "https://www.linkedin.com/in/muralikrishnamurthy/"
+      },
+      "foundation": {
+        "text": "Sankara Eye Foundation",
+        "url": "https://sankaraeye.com/"
+      }
+    }
+  },
+  {
+    "id": "jimmy_panetta",
+    "date": "05/02/2025",
+    "titleKey": "JIMMY_PANETTA_TITLE",
+    "descriptionKey": "JIMMY_PANETTA_DESC",
+    "image": "/news/Jimmy%20Panetta%20and%20Domingo%20Candelas.webp",
+    "links": {
+      "jimmy": {
+        "text": "Jimmy Panetta",
+        "url": "https://panetta.house.gov/"
+      },
+      "domingo": {
+        "text": "Domingo Candelas",
+        "url": "https://www.domingocandelas.com/"
+      },
+      "city": {
+        "text": "San José",
+        "url": "https://www.sanjoseca.gov/"
+      },
+      "ceo": {
+        "text": "CEO",
+        "url": "https://www.linkedin.com/in/raobhethanabotla"
+      }
+    }
+  }
+]
