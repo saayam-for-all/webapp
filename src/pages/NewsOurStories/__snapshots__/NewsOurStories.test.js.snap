@@ -7,6 +7,8 @@ exports[`NewsOurStories renders correctly 1`] = `
     <div>
       <div
         class="news-our-stories-container px-4 md:px-0"
+        dir="ltr"
+        lang="en"
       >
         <section
           class="news-our-stories-hero"
@@ -37,12 +39,12 @@ exports[`NewsOurStories renders correctly 1`] = `
               class="news-card"
             >
               <div
-                class="news-img-wrap"
+                class="news-img-wrap news-img-wrap-contained"
               >
                 <img
-                  alt="mockTranslate(STORY_1_TITLE)"
+                  alt="mockTranslate(EUROPE_ROADTRIP_TITLE)"
                   class="news-img"
-                  src=""
+                  src="/news/europe-roadtrip-collage.webp"
                 />
               </div>
               <div
@@ -51,12 +53,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(STORY_1_TITLE)
+                  <mock-trans
+                    data-i18n-key="EUROPE_ROADTRIP_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(STORY_1_DESC)
+                  <mock-trans
+                    data-i18n-key="EUROPE_ROADTRIP_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -67,9 +73,9 @@ exports[`NewsOurStories renders correctly 1`] = `
                 class="news-img-wrap"
               >
                 <img
-                  alt="mockTranslate(STORY_2_TITLE)"
+                  alt="mockTranslate(ARIA_UNIVERSITY_TITLE)"
                   class="news-img"
-                  src=""
+                  src="/news/withRajaKandRaoC_SiliconAndhra.webp"
                 />
               </div>
               <div
@@ -78,12 +84,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(STORY_2_TITLE)
+                  <mock-trans
+                    data-i18n-key="ARIA_UNIVERSITY_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(STORY_2_DESC)
+                  <mock-trans
+                    data-i18n-key="ARIA_UNIVERSITY_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -94,9 +104,9 @@ exports[`NewsOurStories renders correctly 1`] = `
                 class="news-img-wrap"
               >
                 <img
-                  alt="mockTranslate(STORY_3_TITLE)"
+                  alt="mockTranslate(WALMART_TITLE)"
                   class="news-img"
-                  src=""
+                  src="/news/walmart_spark_good.webp"
                 />
               </div>
               <div
@@ -105,12 +115,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(STORY_3_TITLE)
+                  <mock-trans
+                    data-i18n-key="WALMART_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(STORY_3_DESC)
+                  <mock-trans
+                    data-i18n-key="WALMART_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -121,9 +135,9 @@ exports[`NewsOurStories renders correctly 1`] = `
                 class="news-img-wrap"
               >
                 <img
-                  alt="mockTranslate(STORY_4_TITLE)"
+                  alt="mockTranslate(JENSEN_HUANG_TITLE)"
                   class="news-img"
-                  src=""
+                  src="/news/Jensen_CEO_NVIDIA.webp"
                 />
               </div>
               <div
@@ -132,12 +146,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(STORY_4_TITLE)
+                  <mock-trans
+                    data-i18n-key="JENSEN_HUANG_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(STORY_4_DESC)
+                  <mock-trans
+                    data-i18n-key="JENSEN_HUANG_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -148,9 +166,9 @@ exports[`NewsOurStories renders correctly 1`] = `
                 class="news-img-wrap"
               >
                 <img
-                  alt="mockTranslate(STORY_5_TITLE)"
+                  alt="mockTranslate(VISHAL_SIKKA_TITLE)"
                   class="news-img"
-                  src=""
+                  src="/news/VishalSikka.webp"
                 />
               </div>
               <div
@@ -159,12 +177,16 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(STORY_5_TITLE)
+                  <mock-trans
+                    data-i18n-key="VISHAL_SIKKA_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(STORY_5_DESC)
+                  <mock-trans
+                    data-i18n-key="VISHAL_SIKKA_DESC"
+                  />
                 </p>
               </div>
             </div>
@@ -175,9 +197,9 @@ exports[`NewsOurStories renders correctly 1`] = `
                 class="news-img-wrap"
               >
                 <img
-                  alt="mockTranslate(STORY_6_TITLE)"
+                  alt="mockTranslate(RAMESH_RAMANA_TITLE)"
                   class="news-img"
-                  src=""
+                  src="/news/RameshMaturuAndRamanaYerneni.webp"
                 />
               </div>
               <div
@@ -186,151 +208,63 @@ exports[`NewsOurStories renders correctly 1`] = `
                 <h2
                   class="news-title"
                 >
-                  mockTranslate(STORY_6_TITLE)
+                  <mock-trans
+                    data-i18n-key="RAMESH_RAMANA_TITLE"
+                  />
                 </h2>
                 <p
                   class="news-desc"
                 >
-                  mockTranslate(STORY_6_DESC)
-                </p>
-              </div>
-            </div>
-            <div
-              class="news-card"
-            >
-              <div
-                class="news-img-wrap"
-              >
-                <img
-                  alt="mockTranslate(STORY_7_TITLE)"
-                  class="news-img"
-                  src=""
-                />
-              </div>
-              <div
-                class="news-card-body"
-              >
-                <h2
-                  class="news-title"
-                >
-                  mockTranslate(STORY_7_TITLE)
-                </h2>
-                <p
-                  class="news-desc"
-                >
-                  mockTranslate(STORY_7_DESC)
-                </p>
-              </div>
-            </div>
-            <div
-              class="news-card"
-            >
-              <div
-                class="news-img-wrap"
-              >
-                <img
-                  alt="mockTranslate(STORY_8_TITLE)"
-                  class="news-img"
-                  src=""
-                />
-              </div>
-              <div
-                class="news-card-body"
-              >
-                <h2
-                  class="news-title"
-                >
-                  mockTranslate(STORY_8_TITLE)
-                </h2>
-                <p
-                  class="news-desc"
-                >
-                  mockTranslate(STORY_8_DESC)
-                </p>
-              </div>
-            </div>
-            <div
-              class="news-card"
-            >
-              <div
-                class="news-img-wrap"
-              >
-                <img
-                  alt="mockTranslate(STORY_9_TITLE)"
-                  class="news-img"
-                  src=""
-                />
-              </div>
-              <div
-                class="news-card-body"
-              >
-                <h2
-                  class="news-title"
-                >
-                  mockTranslate(STORY_9_TITLE)
-                </h2>
-                <p
-                  class="news-desc"
-                >
-                  mockTranslate(STORY_9_DESC)
-                </p>
-              </div>
-            </div>
-            <div
-              class="news-card"
-            >
-              <div
-                class="news-img-wrap"
-              >
-                <img
-                  alt="mockTranslate(STORY_10_TITLE)"
-                  class="news-img"
-                  src=""
-                />
-              </div>
-              <div
-                class="news-card-body"
-              >
-                <h2
-                  class="news-title"
-                >
-                  mockTranslate(STORY_10_TITLE)
-                </h2>
-                <p
-                  class="news-desc"
-                >
-                  mockTranslate(STORY_10_DESC)
-                </p>
-              </div>
-            </div>
-            <div
-              class="news-card"
-            >
-              <div
-                class="news-img-wrap"
-              >
-                <img
-                  alt="mockTranslate(STORY_11_TITLE)"
-                  class="news-img"
-                  src=""
-                />
-              </div>
-              <div
-                class="news-card-body"
-              >
-                <h2
-                  class="news-title"
-                >
-                  mockTranslate(STORY_11_TITLE)
-                </h2>
-                <p
-                  class="news-desc"
-                >
-                  mockTranslate(STORY_11_DESC)
+                  <mock-trans
+                    data-i18n-key="RAMESH_RAMANA_DESC"
+                  />
                 </p>
               </div>
             </div>
           </div>
+          <nav
+            aria-label="mockTranslate(PAGINATION_LABEL)"
+            class="news-pagination"
+          >
+            <button
+              class="news-pagination-button"
+              disabled=""
+              type="button"
+            >
+              <span
+                aria-hidden="true"
+              >
+                ‹
+              </span>
+              mockTranslate(PAGINATION_PREVIOUS)
+            </button>
+            <button
+              aria-current="page"
+              aria-label="mockTranslate(PAGINATION_PAGE)"
+              class="news-pagination-button news-pagination-active"
+              type="button"
+            >
+              1
+            </button>
+            <button
+              aria-label="mockTranslate(PAGINATION_PAGE)"
+              class="news-pagination-button "
+              type="button"
+            >
+              2
+            </button>
+            <button
+              class="news-pagination-button"
+              type="button"
+            >
+              mockTranslate(PAGINATION_NEXT)
+              <span
+                aria-hidden="true"
+              >
+                ›
+              </span>
+            </button>
+          </nav>
         </section>
         <div
           class="text-center mt-16 mb-16"
@@ -347,7 +281,7 @@ exports[`NewsOurStories renders correctly 1`] = `
           </p>
           <mock-link
             props="{"className":"bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full inline-block"}"
-            to="/contact"
+            to="/login"
           >
             mockTranslate(JOIN_BUTTON)
           </mock-link>
@@ -358,6 +292,8 @@ exports[`NewsOurStories renders correctly 1`] = `
   "container": <div>
     <div
       class="news-our-stories-container px-4 md:px-0"
+      dir="ltr"
+      lang="en"
     >
       <section
         class="news-our-stories-hero"
@@ -388,12 +324,12 @@ exports[`NewsOurStories renders correctly 1`] = `
             class="news-card"
           >
             <div
-              class="news-img-wrap"
+              class="news-img-wrap news-img-wrap-contained"
             >
               <img
-                alt="mockTranslate(STORY_1_TITLE)"
+                alt="mockTranslate(EUROPE_ROADTRIP_TITLE)"
                 class="news-img"
-                src=""
+                src="/news/europe-roadtrip-collage.webp"
               />
             </div>
             <div
@@ -402,12 +338,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(STORY_1_TITLE)
+                <mock-trans
+                  data-i18n-key="EUROPE_ROADTRIP_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(STORY_1_DESC)
+                <mock-trans
+                  data-i18n-key="EUROPE_ROADTRIP_DESC"
+                />
               </p>
             </div>
           </div>
@@ -418,9 +358,9 @@ exports[`NewsOurStories renders correctly 1`] = `
               class="news-img-wrap"
             >
               <img
-                alt="mockTranslate(STORY_2_TITLE)"
+                alt="mockTranslate(ARIA_UNIVERSITY_TITLE)"
                 class="news-img"
-                src=""
+                src="/news/withRajaKandRaoC_SiliconAndhra.webp"
               />
             </div>
             <div
@@ -429,12 +369,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(STORY_2_TITLE)
+                <mock-trans
+                  data-i18n-key="ARIA_UNIVERSITY_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(STORY_2_DESC)
+                <mock-trans
+                  data-i18n-key="ARIA_UNIVERSITY_DESC"
+                />
               </p>
             </div>
           </div>
@@ -445,9 +389,9 @@ exports[`NewsOurStories renders correctly 1`] = `
               class="news-img-wrap"
             >
               <img
-                alt="mockTranslate(STORY_3_TITLE)"
+                alt="mockTranslate(WALMART_TITLE)"
                 class="news-img"
-                src=""
+                src="/news/walmart_spark_good.webp"
               />
             </div>
             <div
@@ -456,12 +400,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(STORY_3_TITLE)
+                <mock-trans
+                  data-i18n-key="WALMART_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(STORY_3_DESC)
+                <mock-trans
+                  data-i18n-key="WALMART_DESC"
+                />
               </p>
             </div>
           </div>
@@ -472,9 +420,9 @@ exports[`NewsOurStories renders correctly 1`] = `
               class="news-img-wrap"
             >
               <img
-                alt="mockTranslate(STORY_4_TITLE)"
+                alt="mockTranslate(JENSEN_HUANG_TITLE)"
                 class="news-img"
-                src=""
+                src="/news/Jensen_CEO_NVIDIA.webp"
               />
             </div>
             <div
@@ -483,12 +431,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(STORY_4_TITLE)
+                <mock-trans
+                  data-i18n-key="JENSEN_HUANG_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(STORY_4_DESC)
+                <mock-trans
+                  data-i18n-key="JENSEN_HUANG_DESC"
+                />
               </p>
             </div>
           </div>
@@ -499,9 +451,9 @@ exports[`NewsOurStories renders correctly 1`] = `
               class="news-img-wrap"
             >
               <img
-                alt="mockTranslate(STORY_5_TITLE)"
+                alt="mockTranslate(VISHAL_SIKKA_TITLE)"
                 class="news-img"
-                src=""
+                src="/news/VishalSikka.webp"
               />
             </div>
             <div
@@ -510,12 +462,16 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(STORY_5_TITLE)
+                <mock-trans
+                  data-i18n-key="VISHAL_SIKKA_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(STORY_5_DESC)
+                <mock-trans
+                  data-i18n-key="VISHAL_SIKKA_DESC"
+                />
               </p>
             </div>
           </div>
@@ -526,9 +482,9 @@ exports[`NewsOurStories renders correctly 1`] = `
               class="news-img-wrap"
             >
               <img
-                alt="mockTranslate(STORY_6_TITLE)"
+                alt="mockTranslate(RAMESH_RAMANA_TITLE)"
                 class="news-img"
-                src=""
+                src="/news/RameshMaturuAndRamanaYerneni.webp"
               />
             </div>
             <div
@@ -537,151 +493,63 @@ exports[`NewsOurStories renders correctly 1`] = `
               <h2
                 class="news-title"
               >
-                mockTranslate(STORY_6_TITLE)
+                <mock-trans
+                  data-i18n-key="RAMESH_RAMANA_TITLE"
+                />
               </h2>
               <p
                 class="news-desc"
               >
-                mockTranslate(STORY_6_DESC)
-              </p>
-            </div>
-          </div>
-          <div
-            class="news-card"
-          >
-            <div
-              class="news-img-wrap"
-            >
-              <img
-                alt="mockTranslate(STORY_7_TITLE)"
-                class="news-img"
-                src=""
-              />
-            </div>
-            <div
-              class="news-card-body"
-            >
-              <h2
-                class="news-title"
-              >
-                mockTranslate(STORY_7_TITLE)
-              </h2>
-              <p
-                class="news-desc"
-              >
-                mockTranslate(STORY_7_DESC)
-              </p>
-            </div>
-          </div>
-          <div
-            class="news-card"
-          >
-            <div
-              class="news-img-wrap"
-            >
-              <img
-                alt="mockTranslate(STORY_8_TITLE)"
-                class="news-img"
-                src=""
-              />
-            </div>
-            <div
-              class="news-card-body"
-            >
-              <h2
-                class="news-title"
-              >
-                mockTranslate(STORY_8_TITLE)
-              </h2>
-              <p
-                class="news-desc"
-              >
-                mockTranslate(STORY_8_DESC)
-              </p>
-            </div>
-          </div>
-          <div
-            class="news-card"
-          >
-            <div
-              class="news-img-wrap"
-            >
-              <img
-                alt="mockTranslate(STORY_9_TITLE)"
-                class="news-img"
-                src=""
-              />
-            </div>
-            <div
-              class="news-card-body"
-            >
-              <h2
-                class="news-title"
-              >
-                mockTranslate(STORY_9_TITLE)
-              </h2>
-              <p
-                class="news-desc"
-              >
-                mockTranslate(STORY_9_DESC)
-              </p>
-            </div>
-          </div>
-          <div
-            class="news-card"
-          >
-            <div
-              class="news-img-wrap"
-            >
-              <img
-                alt="mockTranslate(STORY_10_TITLE)"
-                class="news-img"
-                src=""
-              />
-            </div>
-            <div
-              class="news-card-body"
-            >
-              <h2
-                class="news-title"
-              >
-                mockTranslate(STORY_10_TITLE)
-              </h2>
-              <p
-                class="news-desc"
-              >
-                mockTranslate(STORY_10_DESC)
-              </p>
-            </div>
-          </div>
-          <div
-            class="news-card"
-          >
-            <div
-              class="news-img-wrap"
-            >
-              <img
-                alt="mockTranslate(STORY_11_TITLE)"
-                class="news-img"
-                src=""
-              />
-            </div>
-            <div
-              class="news-card-body"
-            >
-              <h2
-                class="news-title"
-              >
-                mockTranslate(STORY_11_TITLE)
-              </h2>
-              <p
-                class="news-desc"
-              >
-                mockTranslate(STORY_11_DESC)
+                <mock-trans
+                  data-i18n-key="RAMESH_RAMANA_DESC"
+                />
               </p>
             </div>
           </div>
         </div>
+        <nav
+          aria-label="mockTranslate(PAGINATION_LABEL)"
+          class="news-pagination"
+        >
+          <button
+            class="news-pagination-button"
+            disabled=""
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+            >
+              ‹
+            </span>
+            mockTranslate(PAGINATION_PREVIOUS)
+          </button>
+          <button
+            aria-current="page"
+            aria-label="mockTranslate(PAGINATION_PAGE)"
+            class="news-pagination-button news-pagination-active"
+            type="button"
+          >
+            1
+          </button>
+          <button
+            aria-label="mockTranslate(PAGINATION_PAGE)"
+            class="news-pagination-button "
+            type="button"
+          >
+            2
+          </button>
+          <button
+            class="news-pagination-button"
+            type="button"
+          >
+            mockTranslate(PAGINATION_NEXT)
+            <span
+              aria-hidden="true"
+            >
+              ›
+            </span>
+          </button>
+        </nav>
       </section>
       <div
         class="text-center mt-16 mb-16"
@@ -698,7 +566,7 @@ exports[`NewsOurStories renders correctly 1`] = `
         </p>
         <mock-link
           props="{"className":"bg-blue-500 hover:bg-blue-600 text-white font-bold py-2 px-6 rounded-full inline-block"}"
-          to="/contact"
+          to="/login"
         >
           mockTranslate(JOIN_BUTTON)
         </mock-link>
