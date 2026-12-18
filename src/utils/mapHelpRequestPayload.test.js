@@ -192,4 +192,22 @@ describe("mapHelpRequestPayload", () => {
 
     expect(result.requestDocumentLink).toBe("doc-link");
   });
+
+  it("includes files when provided", () => {
+    const files = [
+      { fileName: "image1.png", contentType: "image/png", base64: "AAAA" },
+      { fileName: "file.pdf", contentType: "application/pdf", base64: "BBBB" },
+    ];
+
+    const result = mapHelpRequestPayload({ ...baseArgs, files });
+
+    expect(result.files).toEqual(files);
+  });
+
+  it("does not include files when none are provided", () => {
+    expect(mapHelpRequestPayload(baseArgs).files).toBeUndefined();
+    expect(
+      mapHelpRequestPayload({ ...baseArgs, files: [] }).files,
+    ).toBeUndefined();
+  });
 });

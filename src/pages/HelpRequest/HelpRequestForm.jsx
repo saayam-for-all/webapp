@@ -12,6 +12,7 @@ import { loadCategories } from "../../redux/features/help_request/requestActions
 import { FiPaperclip } from "react-icons/fi";
 import { changeUiLanguage } from "../../common/i18n/utils";
 import { mapHelpRequestPayload } from "../../utils/mapHelpRequestPayload";
+import { fileToPayload } from "../../utils/fileToPayload";
 import PhoneNumberInputWithCountry from "../../common/components/PhoneNumberInputWithCountry";
 import {
   createRequest,
@@ -1441,27 +1442,34 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
         return; // Don’t submit yet
       }
 
-      // If there are attached files (selected but not yet uploaded), upload them first
-      // IMPORTANT: This uploads each file individually so we can show per-file progress bars
-      let uploadedFileUrls = [];
+      // Create: send files inside the request as base64 (new API).
+      // Edit: keep the existing upload behavior until the edit API is confirmed.
+      let filesPayload = [];
+      if (!isEdit) {
+        if (attachedFiles.length > 0) {
+          filesPayload = await Promise.all(attachedFiles.map(fileToPayload));
+        }
+      } else {
+        let uploadedFileUrls = [];
 
-      // If user selected new files (attachedFiles) -> upload them
-      if (attachedFiles.length > 0) {
-        const urls = await uploadAllAttachedFiles();
-        uploadedFileUrls = uploadedFileUrls.concat(urls);
-      }
+        // If user selected new files (attachedFiles) -> upload them
+        if (attachedFiles.length > 0) {
+          const urls = await uploadAllAttachedFiles();
+          uploadedFileUrls = uploadedFileUrls.concat(urls);
+        }
 
-      // Also include previously uploaded files (uploadedFilesInfo)
-      if (uploadedFilesInfo.length > 0) {
-        const prevUrls = uploadedFilesInfo
-          .map((f) => f.fileUrl)
-          .filter(Boolean);
-        uploadedFileUrls = [...uploadedFileUrls, ...prevUrls];
-      }
+        // Also include previously uploaded files (uploadedFilesInfo)
+        if (uploadedFilesInfo.length > 0) {
+          const prevUrls = uploadedFilesInfo
+            .map((f) => f.fileUrl)
+            .filter(Boolean);
+          uploadedFileUrls = [...uploadedFileUrls, ...prevUrls];
+        }
 
-      // include attachments in submission payload (if any)
-      if (uploadedFileUrls.length > 0) {
-        submissionData.attachments = uploadedFileUrls;
+        // include attachments in submission payload (if any)
+        if (uploadedFileUrls.length > 0) {
+          submissionData.attachments = uploadedFileUrls;
+        }
       }
 
       // Edit request API expects `creatorId`, create request API expects `requesterId`
@@ -1474,6 +1482,7 @@ const HelpRequestForm = ({ isEdit = false, onClose, editRequestData }) => {
         [userIdKey]: isEdit ? editRequestData?.creatorId || userDbId : userDbId,
         enumMaps,
         additionalFields: additionalFieldValues,
+        files: filesPayload,
         requestId: isEdit
           ? editRequestData?.requestId || editRequestData?.id || id
           : undefined,

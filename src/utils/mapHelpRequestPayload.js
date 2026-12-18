@@ -6,6 +6,7 @@ export const mapHelpRequestPayload = ({
   enumMaps,
   additionalFields,
   requestId,
+  files,
 }) => {
   const payload = {
     creatorId: creatorId,
@@ -86,6 +87,9 @@ export const mapHelpRequestPayload = ({
   if (additionalFields && Object.keys(additionalFields).length > 0) {
     payload.additionalFields = additionalFields;
   }
-
+  // Include attached files (base64) if any
+  if (files && files.length > 0) {
+    payload.files = files;
+  }
   return payload;
 };
