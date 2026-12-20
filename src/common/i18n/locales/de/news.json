@@ -7,36 +7,44 @@
   "JOIN_BODY": "Chatten Sie mit unserer Community und nehmen Sie Kontakt mit verschiedenen gemeinnützigen Organisationen auf!",
   "JOIN_BUTTON": "Tritt unserer Community bei",
 
-  "STORY_1_TITLE": "Unser CEO mit Raja Krishnamoorthi (D-IL) und Rao Charagondla beim 25-jährigen Jubiläum der Aria University",
-  "STORY_1_DESC": "Ein unvergesslicher Moment mit Raja Krishnamoorthi, demokratischem US-Abgeordneten für den 8. Kongresswahlbezirk von Illinois, und Rao Charagondla bei der Feier zum 25-jährigen Jubiläum der Silicon Andhra (Aria) University.",
+  "EUROPE_ROADTRIP_TITLE": "Von Frankfurt nach Barcelona: Die Europareise unseres <ceo>CEO</ceo>",
+  "EUROPE_ROADTRIP_DESC": "Auf einer Reise durch Europa über Frankfurt, ein nahegelegenes Dorf mit einem Schloss, Wien und Barcelona begegnete unser <ceo>CEO</ceo> Uwe Eberlein, einem Ingenieur aus Jordanien sowie Familien aus dem Irak, dem Vereinigten Königreich und Slowenien. Diese Begegnungen zeigen die Kraft menschlicher Verbindungen über kulturelle Grenzen hinweg.",
 
-  "STORY_2_TITLE": "Wir haben einen Walmart Spark Good Grant gewonnen!",
-  "STORY_2_DESC": "Wir haben einen Walmart Spark Good grant gewonnen! Vielen Dank an Walmart Store #2486 am Stevens Creek Blvd in San Jose für die Unterstützung unserer digitalen Infrastruktur. Diese Förderung wird uns helfen, unsere AWS-Cloud-Entwicklung und unser Webhosting zu skalieren, um der Community effizient zu dienen. 💻✨ #TechForGood",
+  "ARIA_UNIVERSITY_TITLE": "Unser <ceo>CEO</ceo> mit <raja>Raja Krishnamoorthi</raja> (Demokrat aus Illinois) und <rao>Rao Charagondla</rao> beim 25-jährigen Jubiläum der Aria-Universität",
+  "ARIA_UNIVERSITY_DESC": "Ein unvergesslicher Moment mit <raja>Raja Krishnamoorthi</raja>, demokratischem US-Abgeordneten für den 8. Kongresswahlbezirk von Illinois, und <rao>Rao Charagondla</rao> bei der Feier zum 25-jährigen Jubiläum der <university>Silicon-Andhra-Universität (Aria)</university>.",
 
-  "STORY_3_TITLE": "Mit Jensen Huang, CEO von NVIDIA",
-  "STORY_3_DESC": "Unser CEO mit Jensen Huang, CEO von NVIDIA, auf der IIT Bay Area Konferenz.",
+  "WALMART_TITLE": "Wir haben einen <grant>Walmart Spark Good Grant</grant> gewonnen!",
+  "WALMART_DESC": "Wir haben einen <grant>Walmart Spark Good grant</grant> gewonnen! 🎉 Vielen Dank an <store>Walmart Store #2486</store> am Stevens Creek Blvd in San Jose für die Unterstützung unserer digitalen Infrastruktur. Diese Förderung wird uns helfen, unsere AWS-Cloud-Entwicklung und unser Webhosting zu skalieren, um der Community effizient zu dienen. 💻✨ #TechForGood",
 
-  "STORY_4_TITLE": "Mit Vishal Sikka, Gründer und CEO von Hang Ten Systems",
-  "STORY_4_DESC": "Ein aufschlussreicher Austausch mit Vishal Sikka über Führung, zweckgerichtete Innovation und den Aufbau von Organisationen, die langfristige Wirkung erzielen.",
+  "JENSEN_HUANG_TITLE": "Mit <jensen>Jensen Huang</jensen>, CEO von <nvidia>NVIDIA</nvidia>",
+  "JENSEN_HUANG_DESC": "Unser <ceo>CEO</ceo> mit <jensen>Jensen Huang</jensen>, CEO von <nvidia>NVIDIA</nvidia>, auf der IIT Bay Area Konferenz.",
 
-  "STORY_5_TITLE": "Unser CEO mit Ramesh Maturu und Ramana Yerneni",
-  "STORY_5_DESC": "Ein unvergesslicher Moment in Carmel-by-the-Sea, Kalifornien, der bedeutungsvolle Gespräche und Verbindungen mit Ramesh Maturu und Ramana Yerneni an der Pazifikküste widerspiegelt.",
+  "VISHAL_SIKKA_TITLE": "Mit <vishal>Vishal Sikka</vishal>, Gründer und CEO von <company>Hang Ten Systems</company>",
+  "VISHAL_SIKKA_DESC": "Ein aufschlussreicher Austausch mit <vishal>Vishal Sikka</vishal> über Führung, zweckgerichtete Innovation und den Aufbau von Organisationen, die langfristige Wirkung erzielen.",
 
-  "STORY_6_TITLE": "Im Schritt mit der Gemeinschaft: Ein 17-Meilen-Spaziergang in San Ramon",
-  "STORY_6_DESC": "Unser CEO und Sateesh Mucharla nahmen an einem 17-Meilen-Spaziergang durch San Ramon, Kalifornien, teil und setzten sich für Gesundheit, Einheit und öffentlichen Dienst ein.",
+  "RAMESH_RAMANA_TITLE": "Unser <ceo>CEO</ceo> mit <ramesh>Ramesh Maturu</ramesh> und <ramana>Ramana Yerneni</ramana>",
+  "RAMESH_RAMANA_DESC": "Ein unvergesslicher Moment in Carmel-by-the-Sea, Kalifornien, der bedeutungsvolle Gespräche und Verbindungen mit <ramesh>Ramesh Maturu</ramesh> und <ramana>Ramana Yerneni</ramana> an der Pazifikküste widerspiegelt.",
 
-  "STORY_7_TITLE": "Mit Dr. Srikar Reddy Koppula, Indischem Konsul in San Francisco, Kalifornien",
-  "STORY_7_DESC": "Unser CEO mit dem indischen Konsularteam bei einer Gemeinschaftsveranstaltung.",
+  "SAN_RAMON_WALK_TITLE": "Im Schritt mit der Gemeinschaft: Ein 17-Meilen-Spaziergang in San Ramon",
+  "SAN_RAMON_WALK_DESC": "Unser <ceo>CEO</ceo> und <sateesh>Sateesh Mucharla</sateesh> nahmen an einem 17-Meilen-Spaziergang durch San Ramon, Kalifornien, teil und setzten sich für Gesundheit, Einheit und öffentlichen Dienst ein.",
 
-  "STORY_8_TITLE": "Unser CEO mit Amit Zavery, Präsident, CPO und COO von ServiceNow; Vorstandsmitglied von Broadridge (NYSE:BR)",
-  "STORY_8_DESC": "Interaktion auf der IIT Bay Area Konferenz über Führung, Innovation und gesellschaftliche Wirkung.",
+  "INDIAN_CONSULAR_TITLE": "Mit <srikar>Dr. Srikar Reddy Koppula</srikar>, <consular>Indischem Konsul</consular> in San Francisco, Kalifornien",
+  "INDIAN_CONSULAR_DESC": "Unser <ceo>CEO</ceo> mit dem <consular>indischen Konsularteam</consular> bei einer Gemeinschaftsveranstaltung.",
 
-  "STORY_9_TITLE": "Unser CEO mit Madhusudhan Sai, globalem Humanisten und spirituellem Führer, und Anand Kuchibhotla, Präsident der Aria University",
-  "STORY_9_DESC": "Ein bedeutungsvolles Treffen, das die Werte des Dienstes, des Mitgefühls und zweckgerichteter Initiativen hervorhebt.",
+  "AMIT_ZAVERY_TITLE": "Unser <ceo>CEO</ceo> mit <amit>Amit Zavery</amit>, Präsident, CPO und COO von <servicenow>ServiceNow</servicenow>; Vorstandsmitglied von <broadridge>Broadridge</broadridge> (NYSE:BR)",
+  "AMIT_ZAVERY_DESC": "Interaktion auf der IIT Bay Area Konferenz über Führung, Innovation und gesellschaftliche Wirkung.",
 
-  "STORY_10_TITLE": "Mit Murali Krishnamurthy, CEO der Sankara Eye Foundation",
-  "STORY_10_DESC": "Rao Bhethanabotla im Gespräch mit Murali Krishnamurthy, CEO der Sankara Eye Foundation, über die Stärkung der Zusammenarbeit zur Verbesserung der Gesundheitsversorgung und gesellschaftlichen Wirkung.",
+  "MADHUSUDHAN_SAI_TITLE": "Unser <ceo>CEO</ceo> mit <madhusudhan>Madhusudhan Sai</madhusudhan>, globalem Humanisten und spirituellem Führer, und <anand>Anand Kuchibhotla</anand>, Präsident der <university>Aria University</university>",
+  "MADHUSUDHAN_SAI_DESC": "Ein bedeutungsvolles Treffen, das die Werte des Dienstes, des Mitgefühls und zweckgerichteter Initiativen hervorhebt.",
 
-  "STORY_11_TITLE": "Unser CEO mit US-Vertreter Jimmy Panetta und San José Stadtratsmitglied Domingo Candelas",
-  "STORY_11_DESC": "Ein produktives Gespräch mit US-Vertreter Jimmy Panetta und San José Stadtratsmitglied Domingo Candelas über soziale Wirkung, Gesundheitsversorgung und gemeinsame Bemühungen zur Stärkung lokaler Gemeinschaften."
+  "MURALI_KRISHNAMURTHY_TITLE": "Mit <murali>Murali Krishnamurthy</murali>, CEO der <foundation>Sankara Eye Foundation</foundation>",
+  "MURALI_KRISHNAMURTHY_DESC": "Rao Bhethanabotla im Gespräch mit <murali>Murali Krishnamurthy</murali>, CEO der <foundation>Sankara Eye Foundation</foundation>, über die Stärkung der Zusammenarbeit zur Verbesserung der Gesundheitsversorgung und gesellschaftlichen Wirkung.",
+
+  "JIMMY_PANETTA_TITLE": "Unser <ceo>CEO</ceo> mit US-Vertreter <jimmy>Jimmy Panetta</jimmy> und <city>San José</city> Stadtratsmitglied <domingo>Domingo Candelas</domingo>",
+  "JIMMY_PANETTA_DESC": "Ein produktives Gespräch mit US-Vertreter <jimmy>Jimmy Panetta</jimmy> und <city>San José</city> Stadtratsmitglied <domingo>Domingo Candelas</domingo> über soziale Wirkung, Gesundheitsversorgung und gemeinsame Bemühungen zur Stärkung lokaler Gemeinschaften.",
+
+  "PAGINATION_LABEL": "Nachrichtenseiten",
+  "PAGINATION_PREVIOUS": "Zurück",
+  "PAGINATION_NEXT": "Weiter",
+  "PAGINATION_PAGE": "Seite {{page}}"
 }
