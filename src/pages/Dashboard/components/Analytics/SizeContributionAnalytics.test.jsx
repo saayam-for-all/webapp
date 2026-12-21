@@ -67,29 +67,37 @@ describe("SizeContributionAnalytics", () => {
     expect(screen.getByText("Organizations by Size")).toBeInTheDocument();
     expect(screen.getByText("Collaborator vs Contributor")).toBeInTheDocument();
     await waitFor(() =>
-      expect(screen.getByText("Total Orgs")).toBeInTheDocument(),
+      expect(screen.getByText("Contributors")).toBeInTheDocument(),
     );
-    // Total orgs = sum of size bands (122 + 168 + 110)
+    // Organizations = sum of size bands (122 + 168 + 110)
     expect(screen.getByText("400")).toBeInTheDocument();
-    // Legend uses the API's own percentages
-    expect(screen.getByText("Collaborator")).toBeInTheDocument();
-    expect(screen.getByText("125")).toBeInTheDocument();
-    expect(screen.getByText("(31.2%)")).toBeInTheDocument();
-    expect(screen.getByText("Contributor")).toBeInTheDocument();
-    expect(screen.getByText("(56.0%)")).toBeInTheDocument();
+    // Collaborators = Collaborator + Contributor buckets (125 + 224)
+    expect(screen.getByText("349")).toBeInTheDocument();
+    expect(screen.getByText("224")).toBeInTheDocument();
+    expect(screen.getByText("Organizations only: 51")).toBeInTheDocument();
+    expect(screen.getByText("Collaborators only: 125")).toBeInTheDocument();
+    expect(
+      screen.getByRole("img", {
+        name: "400 organizations, 349 collaborators, 224 contributors",
+      }),
+    ).toBeInTheDocument();
   });
 
-  it("updates the total when switching preset periods", async () => {
+  it("updates the circles when switching preset periods", async () => {
     render(<SizeContributionAnalytics />);
     await waitFor(() => screen.getByText("400"));
     fireEvent.click(screen.getByText("1 Year"));
-    // 76 + 96 + 68
+    // 76 + 96 + 68 organizations; 75 + 140 collaborators
     expect(screen.getByText("240")).toBeInTheDocument();
+    expect(screen.getByText("215")).toBeInTheDocument();
+    expect(screen.getByText("140")).toBeInTheDocument();
+    expect(screen.getByText("Organizations only: 25")).toBeInTheDocument();
+    expect(screen.getByText("Collaborators only: 75")).toBeInTheDocument();
   });
 
   it("shows empty state for a period with no data", async () => {
     render(<SizeContributionAnalytics />);
-    await waitFor(() => screen.getByText("Total Orgs"));
+    await waitFor(() => screen.getByText("Contributors"));
     fireEvent.click(screen.getByText("7 Days"));
     expect(
       screen.getAllByText("No data available for the selected period."),
@@ -106,7 +114,7 @@ describe("SizeContributionAnalytics", () => {
 
   it("fetches custom range only once both dates are set", async () => {
     render(<SizeContributionAnalytics />);
-    await waitFor(() => screen.getByText("Total Orgs"));
+    await waitFor(() => screen.getByText("Contributors"));
     fireEvent.click(screen.getByText("Custom"));
     fireEvent.change(screen.getByLabelText("Start date"), {
       target: { value: "2026-01-01" },
@@ -125,7 +133,7 @@ describe("SizeContributionAnalytics", () => {
 
   it("asks for valid dates when Custom is selected without dates", async () => {
     render(<SizeContributionAnalytics />);
-    await waitFor(() => screen.getByText("Total Orgs"));
+    await waitFor(() => screen.getByText("Contributors"));
     fireEvent.click(screen.getByText("Custom"));
     expect(
       screen.getAllByText("Select a valid start and end date."),
@@ -138,7 +146,7 @@ describe("SizeContributionAnalytics", () => {
 
   it("asks for valid dates when the start date is after the end date", async () => {
     render(<SizeContributionAnalytics />);
-    await waitFor(() => screen.getByText("Total Orgs"));
+    await waitFor(() => screen.getByText("Contributors"));
     fireEvent.click(screen.getByText("Custom"));
     fireEvent.change(screen.getByLabelText("Start date"), {
       target: { value: "2026-04-01" },
@@ -168,6 +176,10 @@ describe("SizeContributionAnalytics", () => {
       target: { value: "2026-03-31" },
     });
     expect(await screen.findByText("7")).toBeInTheDocument();
+    // Only a Collaborator bucket came back, so contributors default to 0
+    expect(screen.getByText("Organizations only: 4")).toBeInTheDocument();
+    expect(screen.getByText("Collaborators only: 3")).toBeInTheDocument();
+    expect(screen.getByText("0")).toBeInTheDocument();
 
     fireEvent.click(screen.getByText("All"));
     expect(screen.getByText("400")).toBeInTheDocument();
