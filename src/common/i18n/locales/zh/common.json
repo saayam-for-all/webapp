@@ -843,5 +843,7 @@
   "Created": "创建时间",
   "Calamity": "灾害",
   "OR_LABEL": "或",
-  "SEARCH_BUTTON": "搜索"
+  "SEARCH_BUTTON": "搜索",
+  "USER_ID": "用户 ID",
+  "VOLUNTEERING_REQUEST": "志愿服务申请"
 }

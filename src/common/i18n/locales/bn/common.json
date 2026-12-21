@@ -847,5 +847,7 @@
   "Beneficiary ID / Creator ID": "সুবিধাভোগী আইডি / নির্মাতা আইডি",
   "Lead Volunteer ID": "প্রধান স্বেচ্ছাসেবক আইডি",
   "OR_LABEL": "অথবা",
-  "SEARCH_BUTTON": "অনুসন্ধান"
+  "SEARCH_BUTTON": "অনুসন্ধান",
+  "USER_ID": "ব্যবহারকারী আইডি",
+  "VOLUNTEERING_REQUEST": "স্বেচ্ছাসেবার আবেদন"
 }

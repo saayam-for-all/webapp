@@ -848,5 +848,7 @@
   "Beneficiary ID / Creator ID": "लाभार्थी आईडी / निर्माता आईडी",
   "Lead Volunteer ID": "मुख्य स्वयंसेवक आईडी",
   "OR_LABEL": "या",
-  "SEARCH_BUTTON": "खोजें"
+  "SEARCH_BUTTON": "खोजें",
+  "USER_ID": "उपयोगकर्ता आईडी",
+  "VOLUNTEERING_REQUEST": "स्वयंसेवा अनुरोध"
 }

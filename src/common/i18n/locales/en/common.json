@@ -880,5 +880,7 @@
   "Beneficiary ID / Creator ID": "Beneficiary ID / Creator ID",
   "Lead Volunteer ID": "Lead Volunteer ID",
   "OR_LABEL": "OR",
-  "SEARCH_BUTTON": "Search"
+  "SEARCH_BUTTON": "Search",
+  "USER_ID": "User ID",
+  "VOLUNTEERING_REQUEST": "Volunteering Request"
 }
