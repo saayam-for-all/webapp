@@ -61,7 +61,7 @@ beforeEach(() => {
 it("loads both charts and renders API rating values", async () => {
   render(<RatingTypeAnalytics />);
   expect(screen.getByText("Rating Distribution")).toBeInTheDocument();
-  expect(screen.getByText("Profit vs Non-Profit")).toBeInTheDocument();
+  expect(screen.getByText("For Profit vs Non-Profit")).toBeInTheDocument();
   expect(await screen.findByText("83")).toBeInTheDocument();
   expect(
     screen.getByText("2025-11", { selector: "tspan" }),
@@ -114,6 +114,8 @@ it("requests custom data only after both dates form a valid range", async () => 
     }),
   );
   expect(await screen.findByText("83")).toBeInTheDocument();
+  expect(screen.getByText("For Profit Organizations")).toBeInTheDocument();
+  expect(screen.getByText("Non-Profit Organizations")).toBeInTheDocument();
 });
 
 it("applies the country filter and clears it on reset", async () => {

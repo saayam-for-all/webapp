@@ -230,7 +230,7 @@ const RatingTypeAnalytics = () => {
           )}
         </ChartContainer>
         <ChartContainer
-          title="Profit vs Non-Profit"
+          title="For Profit vs Non-Profit"
           description="Organization mix over time"
         >
           {incomplete && (
@@ -264,7 +264,7 @@ const RatingTypeAnalytics = () => {
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Bar
                   dataKey="profit"
-                  name="Profit Organizations"
+                  name="For Profit Organizations"
                   stackId="orgs"
                   fill="#3b82f6"
                   isAnimationActive={false}
